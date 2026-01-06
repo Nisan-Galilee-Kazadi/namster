@@ -268,6 +268,34 @@ function AppGenerator() {
                 >
                   <span className="btn-text">Initialiser le Projet</span>
                 </button>
+
+                <AnimatePresence>
+                  {status && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="mt-4 p-3 bg-primary/5 rounded-lg border border-primary/10 overflow-hidden"
+                    >
+                      <div className="flex items-center gap-2 text-xs font-bold text-primary">
+                        {isLoading ? <div className="w-2 h-2 bg-primary rounded-full animate-pulse" /> : <CheckCircle2 className="w-3 h-3" />}
+                        {status}
+                      </div>
+                      {progress > 0 && (
+                        <div className="mt-2">
+                          <div className="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                            <motion.div
+                              initial={{ width: 0 }}
+                              animate={{ width: `${progress}%` }}
+                              className="h-full bg-primary"
+                            />
+                          </div>
+                          <p className="text-[10px] text-right mt-1 text-gray-500 font-bold">{progress}%</p>
+                        </div>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </motion.section>
 
@@ -414,24 +442,6 @@ function AppGenerator() {
                 </button>
               </div>
 
-              <div className="mt-4 p-3 bg-primary/5 rounded-lg border border-primary/10">
-                <div className="flex items-center gap-2 text-xs font-bold text-primary">
-                  {isLoading ? <div className="w-2 h-2 bg-primary rounded-full animate-pulse" /> : <CheckCircle2 className="w-3 h-3" />}
-                  {status || "Prêt à générer"}
-                </div>
-                {progress > 0 && (
-                  <div className="mt-2">
-                    <div className="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${progress}%` }}
-                        className="h-full bg-primary"
-                      />
-                    </div>
-                    <p className="text-[10px] text-right mt-1 text-gray-500 font-bold">{progress}%</p>
-                  </div>
-                )}
-              </div>
             </motion.section>
           </div>
 
