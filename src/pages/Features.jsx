@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import axios from 'axios';
+
 import { motion } from 'framer-motion';
 import {
     Shield,
@@ -17,16 +19,32 @@ import Button from '../components/Button';
 const Features = () => {
     const [feedback, setFeedback] = useState({ name: '', email: '', message: '' });
     const [status, setStatus] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
 
-    const handleSubmit = (e) => {
+    const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3001';
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
         if (!feedback.message) {
             setStatus('Merci de renseigner votre message.');
             return;
         }
-        setStatus('Merci pour votre feedback ! Notre équipe vous répondra bientôt.');
-        setFeedback({ name: '', email: '', message: '' });
+
+        setIsLoading(true);
+        setStatus('Envoi en cours...');
+
+        try {
+            await axios.post(`${API_BASE}/api/contact`, feedback);
+            setStatus('Merci pour votre feedback ! Notre équipe vous répondra bientôt.');
+            setFeedback({ name: '', email: '', message: '' });
+        } catch (error) {
+            console.error(error);
+            setStatus("Erreur lors de l'envoi du message. Veuillez réessayer.");
+        } finally {
+            setIsLoading(false);
+        }
     };
+
 
     const containerVariants = {
         hidden: { opacity: 0 },
@@ -149,9 +167,14 @@ const Features = () => {
                                         className="glass-input px-4 py-4 rounded-xl text-sm font-medium w-full resize-none"
                                         placeholder="Comment pouvons-nous vous aider ?"
                                     />
-                                    <Button type="submit" className="w-full py-4 flex items-center justify-center gap-2">
-                                        Envoyer le Message <Send className="w-4 h-4" />
+                                    <Button
+                                        type="submit"
+                                        className={`w-full py-4 flex items-center justify-center gap-2 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                        disabled={isLoading}
+                                    >
+                                        {isLoading ? 'Envoi...' : 'Envoyer le Message'} <Send className="w-4 h-4" />
                                     </Button>
+
                                     {status && (
                                         <motion.div
                                             initial={{ opacity: 0, scale: 0.9 }}
