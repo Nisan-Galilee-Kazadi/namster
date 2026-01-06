@@ -21,7 +21,7 @@ const Features = () => {
     const [status, setStatus] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
-    const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3001';
+    const WEB3FORMS_KEY = "00b59229-53c0-4777-9e71-8a937ab48a60";
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -33,15 +33,33 @@ const Features = () => {
         setIsLoading(true);
         setStatus('Envoi en cours...');
         try {
-            await axios.post(`${API_BASE}/api/contact`, feedback, { timeout: 15000 });
-            setStatus('Merci pour votre feedback ! Notre équipe vous répondra bientôt.');
-            setFeedback({ name: '', email: '', message: '' });
+            const response = await fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    access_key: WEB3FORMS_KEY,
+                    name: feedback.name,
+                    email: feedback.email,
+                    message: feedback.message,
+                    subject: `Nouveau message Namster de ${feedback.name || 'Anonyme'}`,
+                    from_name: 'Namster Premium'
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                setStatus('Merci pour votre feedback ! Notre équipe vous répondra bientôt.');
+                setFeedback({ name: '', email: '', message: '' });
+            } else {
+                throw new Error(data.message || 'Erreur lors de l\'envoi');
+            }
         } catch (error) {
             console.error(error);
-            const msg = error.code === 'ECONNABORTED'
-                ? "Le serveur met trop de temps à répondre. Réessayez plus tard."
-                : error.response?.data?.error || "Erreur lors de l'envoi du message.";
-            setStatus(msg);
+            setStatus(error.message || "Erreur lors de l'envoi du message. Veuillez réessayer.");
         } finally {
             setIsLoading(false);
         }
