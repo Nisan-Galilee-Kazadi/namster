@@ -32,14 +32,16 @@ const Features = () => {
 
         setIsLoading(true);
         setStatus('Envoi en cours...');
-
         try {
-            await axios.post(`${API_BASE}/api/contact`, feedback);
+            await axios.post(`${API_BASE}/api/contact`, feedback, { timeout: 15000 });
             setStatus('Merci pour votre feedback ! Notre équipe vous répondra bientôt.');
             setFeedback({ name: '', email: '', message: '' });
         } catch (error) {
             console.error(error);
-            setStatus("Erreur lors de l'envoi du message. Veuillez réessayer.");
+            const msg = error.code === 'ECONNABORTED'
+                ? "Le serveur met trop de temps à répondre. Réessayez plus tard."
+                : error.response?.data?.error || "Erreur lors de l'envoi du message.";
+            setStatus(msg);
         } finally {
             setIsLoading(false);
         }
