@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Star, Play, Home as HomeIcon } from 'lucide-react';
+import { Star, Play, Home as HomeIcon, User as UserIcon } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 const Navbar = () => {
+    const { user } = useAuth();
     const location = useLocation();
     const isActive = (path) => location.pathname === path;
 
@@ -33,6 +35,21 @@ const Navbar = () => {
                     >
                         <Star className="w-4 h-4" /> <span>Fonctionnalités</span>
                     </Link>
+                    {user ? (
+                        <Link
+                            to="/dashboard"
+                            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all ${isActive('/dashboard') ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'text-gray-600 hover:bg-white/50'}`}
+                        >
+                            <UserIcon className="w-4 h-4" /> <span>Tableau de bord</span>
+                        </Link>
+                    ) : (
+                        <Link
+                            to="/login"
+                            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-gray-600 hover:bg-white/50 transition-all"
+                        >
+                            <span>Connexion</span>
+                        </Link>
+                    )}
                     <Link
                         to="/app"
                         className={`flex items-center gap-2 px-6 py-2 rounded-xl text-sm font-bold transition-all ${isActive('/app') ? 'bg-accent text-white shadow-lg shadow-accent/20' : 'bg-primary text-white hover:scale-[1.02] active:scale-[0.98]'}`}

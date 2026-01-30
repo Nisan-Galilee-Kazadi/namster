@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -14,24 +15,32 @@ import {
   Layout,
   Type,
   Hash,
-  ChevronRight
+  ChevronRight,
+  User as UserIcon,
+  Star,
+  ArrowLeft
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import AuthModal from '../components/AuthModal';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3001';
 
 function AppGenerator() {
+  const { user, token } = useAuth();
+  const location = useLocation();
   const [modelFile, setModelFile] = useState(null);
   const [listFile, setListFile] = useState(null);
 
   const [sessionId, setSessionId] = useState(null);
   const [coordsName, setCoordsName] = useState(null);
   const [coordsTable, setCoordsTable] = useState(null);
-  const [selectionMode, setSelectionMode] = useState('name'); // 'name' or 'table'
+  const [selectionMode, setSelectionMode] = useState('name');
   const [useTable, setUseTable] = useState(false);
 
   const [settings, setSettings] = useState({
     fontFamily: 'Arial',
     fontSize: 48,
+    fontWeight: 'normal',
     color: '#000000',
   });
 
@@ -44,6 +53,8 @@ function AppGenerator() {
   const [testPreviewSrc, setTestPreviewSrc] = useState(null);
   const [downloadUrl, setDownloadUrl] = useState(null);
 
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
   const modelImgRef = useRef(null);
 
   useEffect(() => {
@@ -55,6 +66,18 @@ function AppGenerator() {
       setModelPreviewSrc(null);
     }
   }, [modelFile]);
+
+  useEffect(() => {
+    if (location.state?.preloadedModel) {
+      setModelFile(location.state.preloadedModel);
+    }
+    if (location.state?.defaultSettings) {
+      setSettings(prev => ({
+        ...prev,
+        ...location.state.defaultSettings
+      }));
+    }
+  }, [location.state]);
 
   const handleUpload = async () => {
     if (!modelFile || !listFile) {
@@ -124,6 +147,11 @@ function AppGenerator() {
       });
       setTestPreviewSrc(response.data.preview);
       setStatus('Test généré avec succès.');
+
+      // Scroll to result card
+      setTimeout(() => {
+        document.getElementById('result-card')?.scrollIntoView({ behavior: 'smooth' });
+      }, 300);
     } catch (error) {
       console.error(error);
       setStatus('Erreur durant le rendu du test.');
@@ -140,6 +168,8 @@ function AppGenerator() {
     setStatus('Génération en cours...');
     setProgress(0);
     setDownloadUrl(null);
+
+    const config = token ? { headers: { Authorization: `Bearer ${token}` } } : {};
 
     try {
       const batchSize = 50;
@@ -158,7 +188,7 @@ function AppGenerator() {
           offset,
           limit: batchSize,
           ...settings
-        });
+        }, config);
 
         lastDownloadUrl = response.data.downloadUrl;
         currentTotal = response.data.total ?? currentTotal;
@@ -178,8 +208,13 @@ function AppGenerator() {
         window.location.href = `${API_BASE}${lastDownloadUrl}`;
       }
     } catch (error) {
-      console.error(error);
-      setStatus('Erreur lors de la génération groupée.');
+      if (error.response?.status === 403) {
+        setIsAuthModalOpen(true);
+        setStatus('Limite atteinte. Veuillez vous connecter.');
+      } else {
+        console.error(error);
+        setStatus('Erreur lors de la génération groupée.');
+      }
     } finally {
       setIsLoading(false);
     }
@@ -187,6 +222,12 @@ function AppGenerator() {
 
   return (
     <div className="min-h-screen p-4 md:p-8 pb-24 md:pb-8">
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        title="Continuer l'aventure ?"
+      />
+
       <div className="max-w-7xl mx-auto">
         <header className="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <motion.div
@@ -203,16 +244,31 @@ function AppGenerator() {
               <p className="text-gray-500 font-medium">L'excellence de l'invitation personnalisée</p>
             </div>
           </motion.div>
-          <nav>
+          <nav className="flex items-center gap-4">
             <a href="/" className="px-6 py-2 glass-card hover:bg-white/80 transition-all font-semibold text-primary flex items-center gap-2">
               <ChevronRight className="w-4 h-4 rotate-180" /> Accueil
             </a>
+            {user ? (
+              <a href="/dashboard" className="px-6 py-2 bg-primary text-white rounded-xl shadow-lg shadow-primary/20 font-bold flex items-center gap-2">
+                <UserIcon className="w-4 h-4" /> {user.firstName}
+              </a>
+            ) : (
+              <a href="/login" className="px-6 py-2 bg-gray-900 text-white rounded-xl font-bold flex items-center gap-2">
+                Connexion
+              </a>
+            )}
           </nav>
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Controls Panel */}
           <div className="lg:col-span-4 space-y-6">
+            <div className="bg-linear-to-br from-primary to-accent p-6 rounded-3xl text-white shadow-xl mb-6 relative overflow-hidden group">
+              <Star className="absolute -right-2 -top-2 w-16 h-16 opacity-20 group-hover:rotate-12 transition-transform fill-white" />
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] mb-1 opacity-80">Premium Edition</p>
+              <h3 className="text-lg font-black leading-tight">Générez vos invitations avec élégance et précision.</h3>
+            </div>
+
             <motion.section
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -224,7 +280,8 @@ function AppGenerator() {
 
               <div className="space-y-5">
                 <div>
-                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block">Modèle d'invitation</label>
+                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block">1. Votre Modèle (Image)</label>
+                  <p className="text-[10px] text-gray-400 mb-2 font-medium">L'image de base de votre invitation.</p>
                   <div className="relative group">
                     <input
                       type="file"
@@ -243,7 +300,8 @@ function AppGenerator() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block">Liste des invités</label>
+                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block">2. Votre Liste (Fichier)</label>
+                  <p className="text-[10px] text-gray-400 mb-2 font-medium">Excel, CSV, Word ou PDF contenant les noms.</p>
                   <div className="relative group">
                     <input
                       type="file"
@@ -350,70 +408,85 @@ function AppGenerator() {
                       </button>
                     </motion.div>
                   )}
-
-                  <p className="text-[10px] text-gray-400 font-medium italic">
-                    Format recommandé : <span className="text-primary">Nom = Table</span> (CSV, PDF, DOCX...)
-                  </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col gap-5">
                   <div>
                     <label className="text-xs font-bold text-gray-400 uppercase mb-1 block">Police</label>
                     <select
-                      className="w-full glass-input px-3 py-2 rounded-lg text-sm font-medium"
+                      className="w-full glass-input px-3 py-3 rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none"
                       value={settings.fontFamily}
                       onChange={(e) => setSettings({ ...settings, fontFamily: e.target.value })}
                     >
-                      <optgroup label="Calligraphie & Script">
-                        <option>Alex Brush</option>
-                        <option>Great Vibes</option>
-                        <option>Pinyon Script</option>
-                        <option>Dancing Script</option>
-                        <option>Sacramento</option>
-                        <option>Rochester</option>
-                      </optgroup>
-                      <optgroup label="Sérif Élégant">
-                        <option>Playfair Display</option>
-                        <option>Cinzel</option>
-                        <option>Cormorant Garamond</option>
-                        <option>Bodoni Moda</option>
-                        <option>Lora</option>
-                        <option>Garamond</option>
-                      </optgroup>
-                      <optgroup label="Moderne & Propre">
-                        <option>Outfit</option>
-                        <option>Montserrat</option>
-                        <option>Lato</option>
-                        <option>Arial</option>
+                      <optgroup label="Style">
+                        <option value="Alex Brush" style={{ fontFamily: 'Alex Brush' }}>Alex Brush</option>
+                        <option value="Great Vibes" style={{ fontFamily: 'Great Vibes' }}>Great Vibes</option>
+                        <option value="Dancing Script" style={{ fontFamily: 'Dancing Script' }}>Dancing Script</option>
+                        <option value="Playfair Display" style={{ fontFamily: 'Playfair Display' }}>Playfair Display</option>
+                        <option value="Cinzel" style={{ fontFamily: 'Cinzel' }}>Cinzel</option>
+                        <option value="Outfit" style={{ fontFamily: 'Outfit' }}>Outfit</option>
+                        <option value="Montserrat" style={{ fontFamily: 'Montserrat' }}>Montserrat</option>
+                        <option value="Lato" style={{ fontFamily: 'Lato' }}>Lato</option>
+                        <option value="Lora" style={{ fontFamily: 'Lora' }}>Lora</option>
+                        <option value="Cormorant Garamond" style={{ fontFamily: 'Cormorant Garamond' }}>Cormorant Garamond</option>
+                        <option value="Rochester" style={{ fontFamily: 'Rochester' }}>Rochester</option>
+                        <option value="Sacramento" style={{ fontFamily: 'Sacramento' }}>Sacramento</option>
+                        <option value="Pinyon Script" style={{ fontFamily: 'Pinyon Script' }}>Pinyon Script</option>
+                        <option value="Bodoni Moda" style={{ fontFamily: 'Bodoni Moda' }}>Bodoni Moda</option>
+                        <option value="Arial" style={{ fontFamily: 'Arial' }}>Arial</option>
                       </optgroup>
                     </select>
                   </div>
+
                   <div>
                     <label className="text-xs font-bold text-gray-400 uppercase mb-1 block">Taille (px)</label>
                     <input
                       type="number"
-                      className="w-full glass-input px-3 py-2 rounded-lg text-sm font-medium"
+                      className="w-full glass-input px-4 py-3 rounded-xl text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
                       value={settings.fontSize}
                       onChange={(e) => setSettings({ ...settings, fontSize: e.target.value })}
                     />
                   </div>
-                </div>
 
-                <div>
-                  <label className="text-xs font-bold text-gray-400 uppercase mb-1 block">Couleur</label>
-                  <div className="flex gap-3">
-                    <input
-                      type="color"
-                      className="w-12 h-10 p-1 rounded-lg glass-input cursor-pointer"
-                      value={settings.color}
-                      onChange={(e) => setSettings({ ...settings, color: e.target.value })}
-                    />
-                    <input
-                      type="text"
-                      className="flex-1 glass-input px-3 py-2 rounded-lg text-sm font-mono"
-                      value={settings.color}
-                      onChange={(e) => setSettings({ ...settings, color: e.target.value })}
-                    />
+                  <div>
+                    <label className="text-xs font-bold text-gray-400 uppercase mb-1 block">Épaisseur</label>
+                    <select
+                      className="w-full glass-input px-3 py-3 rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none"
+                      value={settings.fontWeight}
+                      onChange={(e) => setSettings({ ...settings, fontWeight: e.target.value })}
+                    >
+                      <option value="normal">Normal</option>
+                      <option value="bold">Gras (Bold)</option>
+                      <option value="100">Très Fin (100)</option>
+                      <option value="300">Fin (300)</option>
+                      <option value="500">Médium (500)</option>
+                      <option value="700">Semi-Gras (700)</option>
+                      <option value="900">Ultra-Gras (900)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-gray-400 uppercase mb-1 block">Couleur</label>
+                    <div className="flex gap-3">
+                      <div className="relative w-12 h-12 shrink-0">
+                        <input
+                          type="color"
+                          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                          value={settings.color}
+                          onChange={(e) => setSettings({ ...settings, color: e.target.value })}
+                        />
+                        <div
+                          className="w-full h-full rounded-xl border-2 border-white shadow-sm"
+                          style={{ backgroundColor: settings.color }}
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        className="flex-1 glass-input px-4 py-3 rounded-xl text-sm font-mono font-bold focus:ring-2 focus:ring-primary/20 outline-none uppercase"
+                        value={settings.color}
+                        onChange={(e) => setSettings({ ...settings, color: e.target.value })}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -433,6 +506,7 @@ function AppGenerator() {
                 >
                   <Play className="w-4 h-4" /> Tester le Rendu
                 </button>
+                <p className="text-[10px] text-center text-gray-400 font-medium">NB: Le résultat du test apparaîtra dans une carte plus bas.</p>
                 <button
                   onClick={handleGenerate}
                   disabled={isLoading || !sessionId || !coordsName}
@@ -441,7 +515,6 @@ function AppGenerator() {
                   <Download className="w-5 h-5" /> Générer Tout le Dossier
                 </button>
               </div>
-
             </motion.section>
           </div>
 
@@ -458,16 +531,6 @@ function AppGenerator() {
                   <h2 className="text-gray-800 font-bold flex items-center gap-2">
                     <Layout className="w-5 h-5 text-primary" /> Visualiseur de Position
                   </h2>
-                  <div className="hidden sm:flex gap-2">
-                    <span className={`text-[10px] px-2 py-1 rounded-full font-bold transition-all ${selectionMode === 'name' ? 'bg-primary text-white shadow-lg shadow-primary/30' : 'bg-gray-100 text-gray-400'}`}>
-                      CURSOR: NOM
-                    </span>
-                    {useTable && (
-                      <span className={`text-[10px] px-2 py-1 rounded-full font-bold transition-all ${selectionMode === 'table' ? 'bg-accent text-white shadow-lg shadow-accent/30' : 'bg-gray-100 text-gray-400'}`}>
-                        CURSOR: TABLE
-                      </span>
-                    )}
-                  </div>
                 </div>
                 <div className="text-xs font-bold text-gray-500 flex items-center gap-3">
                   {coordsName && <span className="flex items-center gap-1 text-primary"><Type className="w-3 h-3" /> {coordsName.x}, {coordsName.y}</span>}
@@ -481,7 +544,9 @@ function AppGenerator() {
                     <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                       <ImageIcon className="w-10 h-10 text-gray-300" />
                     </div>
-                    <p className="text-gray-400 font-medium">Veuillez uploader un modèle pour commencer le positionnement</p>
+                    <p className="text-gray-400 font-medium italic flex items-center justify-center gap-2">
+                      Commencez par uploader un modèle à gauche <ArrowLeft className="w-4 h-4 animate-pulse" />
+                    </p>
                   </div>
                 ) : (
                   <div className="relative cursor-crosshair overflow-hidden w-full h-full flex items-center justify-center">
@@ -493,35 +558,50 @@ function AppGenerator() {
                       alt="Work in progress"
                     />
 
-                    {/* Position Markers */}
                     {coordsName && (
                       <div
-                        className="absolute w-8 h-8 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none"
+                        className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none whitespace-nowrap"
                         style={{
-                          left: `${(coordsName.x / modelImgRef.current?.naturalWidth) * 100}%`,
-                          top: `${(coordsName.y / modelImgRef.current?.naturalHeight) * 100}%`
+                          left: `${(coordsName.x / (modelImgRef.current?.naturalWidth || 1)) * 100}%`,
+                          top: `${(coordsName.y / (modelImgRef.current?.naturalHeight || 1)) * 100}%`,
+                          fontFamily: `"${settings.fontFamily}", sans-serif`,
+                          fontSize: `${(settings.fontSize * (modelImgRef.current?.clientWidth / modelImgRef.current?.naturalWidth)) || 16}px`,
+                          fontWeight: settings.fontWeight,
+                          color: settings.color,
+                          textShadow: '0 0 1px rgba(0,0,0,0.1)'
                         }}
                       >
-                        <div className="absolute inset-0 bg-primary/20 rounded-full animate-ping" />
-                        <div className="relative bg-primary text-white p-1 rounded-full shadow-lg border-2 border-white">
-                          <Type className="w-3 h-3" />
-                        </div>
+                        NOM EXAMPLE
                       </div>
                     )}
 
                     {useTable && coordsTable && (
                       <div
-                        className="absolute w-8 h-8 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none"
+                        className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none whitespace-nowrap"
                         style={{
-                          left: `${(coordsTable.x / modelImgRef.current?.naturalWidth) * 100}%`,
-                          top: `${(coordsTable.y / modelImgRef.current?.naturalHeight) * 100}%`
+                          left: `${(coordsTable.x / (modelImgRef.current?.naturalWidth || 1)) * 100}%`,
+                          top: `${(coordsTable.y / (modelImgRef.current?.naturalHeight || 1)) * 100}%`,
+                          fontFamily: `"${settings.fontFamily}", sans-serif`,
+                          fontSize: `${(settings.fontSize * (modelImgRef.current?.clientWidth / modelImgRef.current?.naturalWidth)) || 16}px`,
+                          fontWeight: settings.fontWeight,
+                          color: settings.color,
+                          textShadow: '0 0 1px rgba(0,0,0,0.1)'
                         }}
                       >
-                        <div className="absolute inset-0 bg-accent/20 rounded-full animate-ping" />
-                        <div className="relative bg-accent text-white p-1 rounded-full shadow-lg border-2 border-white">
-                          <Hash className="w-3 h-3" />
-                        </div>
+                        T. 01
                       </div>
+                    )}
+
+                    {/* Simplified Markers overlaying the text for precision tagging */}
+                    {coordsName && (
+                      <div
+                        className="absolute w-4 h-4 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none border border-white/50 rounded-full"
+                        style={{
+                          left: `${(coordsName.x / (modelImgRef.current?.naturalWidth || 1)) * 100}%`,
+                          top: `${(coordsName.y / (modelImgRef.current?.naturalHeight || 1)) * 100}%`,
+                          backgroundColor: 'rgba(8, 120, 194, 0.3)'
+                        }}
+                      />
                     )}
                   </div>
                 )}
@@ -531,23 +611,27 @@ function AppGenerator() {
             <AnimatePresence>
               {testPreviewSrc && (
                 <motion.div
+                  id="result-card"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  className="glass-card p-6"
+                  className="glass-card p-8 border-2 border-green-500/20 shadow-2xl shadow-green-500/5"
                 >
-                  <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2">
-                      <CheckCircle2 className="w-5 h-5 text-green-500" /> Aperçu du Rendu Final
-                    </h2>
+                  <div className="flex items-center justify-between mb-6">
+                    <div>
+                      <h2 className="text-2xl font-black text-gray-900 flex items-center gap-3">
+                        <CheckCircle2 className="w-7 h-7 text-green-500" /> Aperçu du Rendu Final
+                      </h2>
+                      <p className="text-gray-500 font-medium ml-10">Vérifiez le positionnement avant de générer tout le dossier.</p>
+                    </div>
                     {downloadUrl && (
-                      <a href={downloadUrl} className="flex items-center gap-2 text-primary font-bold hover:underline">
-                        <Download className="w-4 h-4" /> Télécharger le Pack ZIP
+                      <a href={downloadUrl} className="flex items-center gap-2 bg-primary text-white px-6 py-3 rounded-2xl font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] transition-transform">
+                        <Download className="w-5 h-5" /> Télécharger mon ZIP
                       </a>
                     )}
                   </div>
-                  <div className="bg-gray-100 rounded-xl overflow-hidden shadow-inner border border-gray-200">
-                    <img src={testPreviewSrc} alt="Test Result" className="max-w-full mx-auto" />
+                  <div className="bg-gray-100 rounded-2xl overflow-hidden shadow-inner border border-gray-200 p-4">
+                    <img src={testPreviewSrc} alt="Test Result" className="max-w-full mx-auto rounded-lg shadow-sm" />
                   </div>
                 </motion.div>
               )}
@@ -557,30 +641,28 @@ function AppGenerator() {
       </div>
 
       <footer className="mt-16 text-center text-sm font-medium text-gray-400">
-        <p>© {new Date().getFullYear()} <span className="text-primary">Namster</span> Premium. Développé par Nisan-Galilée Kazadi.</p>
-        <p className="mt-1 opacity-50">Génération sécurisée et ultra-rapide</p>
+        <p>© {new Date().getFullYear()} <span className="text-primary font-bold">Namster</span> Premium.</p>
       </footer>
 
-      {/* Select Mode Floating Tooltip */}
       {modelPreviewSrc && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-4 z-50">
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-4 z-50 border border-white/10">
           <div className="flex items-center gap-2">
             <MousePointer2 className="w-4 h-4 text-accent" />
-            <span className="text-sm font-bold">Mode: </span>
+            <span className="text-sm font-bold opacity-60">Selection : </span>
           </div>
-          <div className="flex bg-white/10 rounded-lg p-1">
+          <div className="flex bg-white/10 rounded-xl p-1">
             <button
               onClick={() => setSelectionMode('name')}
-              className={`px-3 py-1 rounded-md text-xs font-bold transition-all ${selectionMode === 'name' ? 'bg-primary text-white' : 'hover:bg-white/5'}`}
+              className={`px-4 py-1.5 rounded-lg text-xs font-black transition-all ${selectionMode === 'name' ? 'bg-primary text-white shadow-lg' : 'hover:bg-white/5 opacity-60'}`}
             >
-              Position Nom
+              NOM
             </button>
             {useTable && (
               <button
                 onClick={() => setSelectionMode('table')}
-                className={`px-3 py-1 rounded-md text-xs font-bold transition-all ${selectionMode === 'table' ? 'bg-accent text-white' : 'hover:bg-white/5'}`}
+                className={`px-4 py-1.5 rounded-lg text-xs font-black transition-all ${selectionMode === 'table' ? 'bg-accent text-white shadow-lg' : 'hover:bg-white/5 opacity-60'}`}
               >
-                Position Table
+                TABLE
               </button>
             )}
           </div>
@@ -591,4 +673,3 @@ function AppGenerator() {
 }
 
 export default AppGenerator;
-

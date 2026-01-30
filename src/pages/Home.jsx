@@ -9,7 +9,8 @@ import {
     Cpu,
     Sparkles,
     ChevronRight,
-    ChevronLeft
+    ChevronLeft,
+    Star
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Button from '../components/Button';
@@ -157,7 +158,7 @@ const Home = () => {
                             { label: "Invitations/min", val: "500+" },
                             { label: "Précision", val: "100%" },
                             { label: "Formats supportés", val: "10+" },
-                            { label: "Utilisateurs actifs", val: "1.2k" }
+                            { label: "Évaluation", val: <Star className="w-8 h-8 text-primary fill-primary mx-auto" /> }
                         ].map((stat, i) => (
                             <div key={i} className="text-center">
                                 <div className="text-3xl md:text-4xl font-black text-gray-900 mb-1">{stat.val}</div>
