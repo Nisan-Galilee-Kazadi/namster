@@ -423,11 +423,11 @@ const Dashboard = () => {
       shadow: "shadow-blue-500/20",
     },
     {
-      label: "Heures Gagnées",
-      val: `${userStats.heuresGagnées}h`,
+      label: "Opérations Récentes",
+      val: userStats.opérationsGénérations,
       icon: <Clock className="w-5 h-5" />,
-      color: "bg-green-500",
-      shadow: "shadow-green-500/20",
+      color: "bg-orange-500",
+      shadow: "shadow-orange-500/20",
     },
     {
       label: "Précision de Design",
@@ -452,7 +452,8 @@ const Dashboard = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.1 }}
             whileHover={{ y: -5 }}
-            className="group bg-white p-8 rounded-[32px] border border-gray-100 shadow-sm hover:shadow-xl hover:shadow-gray-200/50 transition-all cursor-default"
+            className="group bg-white dark:bg-white/5 p-8 rounded-[32px] border border-gray-100 dark:border-white/10 shadow-sm hover:shadow-xl hover:shadow-gray-200/50 dark:hover:shadow-none transition-all cursor-pointer"
+            onClick={() => navigate('/app')}
           >
             <div className="flex justify-between items-start mb-6">
               <div
@@ -463,44 +464,53 @@ const Dashboard = () => {
               <Zap className="w-5 h-5 text-gray-100 group-hover:text-primary transition-colors" />
             </div>
             <div>
-              <p className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-1">
+              <p className="text-sm font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1">
                 {stat.label}
               </p>
-              <p className="text-3xl font-black text-gray-900">{stat.val}</p>
+              <p className="text-3xl font-black text-gray-900 dark:text-white">{stat.val}</p>
             </div>
           </motion.div>
         ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-        <div className="lg:col-span-3 bg-white p-8 rounded-[32px] border border-gray-100 shadow-sm relative overflow-hidden group">
+        <div className="lg:col-span-3 bg-white dark:bg-white/5 p-8 rounded-[32px] border border-gray-100 dark:border-white/10 shadow-sm relative overflow-hidden group">
           <div className="flex justify-between items-center mb-8 relative z-10">
             <div>
-              <h3 className="text-2xl font-black text-gray-900">
+              <h3 className="text-2xl font-black text-gray-900 dark:text-white">
                 Activité Récente
               </h3>
-              <p className="text-sm text-gray-400 font-bold">
+              <p className="text-sm text-gray-400 dark:text-gray-500 font-bold">
                 Vos 5 dernières générations
               </p>
             </div>
-            <Link
-              to="/history"
-              className="bg-gray-50 p-2 rounded-xl group-hover:bg-primary transition-colors"
-            >
-              <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-white" />
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link
+                to="/app"
+                className="px-4 py-2 bg-primary text-white rounded-xl text-xs font-black shadow-lg hover:bg-primary/90 transition-colors flex items-center gap-2"
+              >
+                <Plus className="w-4 h-4" />
+                Nouvelle
+              </Link>
+              <Link
+                to="/history"
+                className="bg-gray-50 dark:bg-white/5 p-2 rounded-xl group-hover:bg-primary transition-colors"
+              >
+                <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-white" />
+              </Link>
+            </div>
           </div>
 
           {userProfile?.history?.length > 0 ? (
             <div className="space-y-4 mt-8 relative z-10">
               {userProfile.history.slice(-5).reverse().map((h, i) => (
-                <div key={i} className="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl border border-gray-100/50 hover:bg-gray-100 transition-all">
+                <div key={i} className="flex items-center gap-4 p-4 bg-gray-50 dark:bg-white/5 rounded-2xl border border-gray-100/50 dark:border-white/5 hover:bg-gray-100 dark:hover:bg-white/10 transition-all">
                   <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
                     <Zap className="w-5 h-5" />
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm font-black text-gray-900">{h.details}</p>
-                    <p className="text-[10px] text-gray-400 font-bold uppercase">{new Date(h.timestamp).toLocaleDateString()} • {new Date(h.timestamp).toLocaleTimeString()}</p>
+                    <p className="text-sm font-black text-gray-900 dark:text-white">{h.details}</p>
+                    <p className="text-[10px] text-gray-400 dark:text-gray-500 font-bold uppercase">{new Date(h.timestamp).toLocaleDateString()} • {new Date(h.timestamp).toLocaleTimeString()}</p>
                   </div>
                   <CheckCircle className="w-4 h-4 text-green-500" />
                 </div>
@@ -508,10 +518,10 @@ const Dashboard = () => {
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-20 text-center relative z-10">
-              <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500">
-                <Calendar className="w-8 h-8 text-gray-300" />
+              <div className="w-20 h-20 bg-gray-50 dark:bg-white/5 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500">
+                <Calendar className="w-8 h-8 text-gray-300 dark:text-gray-600" />
               </div>
-              <p className="text-gray-900 font-black text-lg">
+              <p className="text-gray-900 dark:text-white font-black text-lg">
                 Prêt à démarrer ?
               </p>
               <p className="text-gray-400 font-medium max-w-xs mx-auto mt-2">
@@ -572,19 +582,19 @@ const Dashboard = () => {
             </div>
           </div>
 
-          <div className="bg-white p-8 rounded-[32px] border border-gray-100 shadow-sm">
-            <h3 className="text-xl font-black text-gray-900 mb-6 flex items-center gap-3">
+          <div className="bg-white dark:bg-white/5 p-8 rounded-[32px] border border-gray-100 dark:border-white/10 shadow-sm">
+            <h3 className="text-xl font-black text-gray-900 dark:text-white mb-6 flex items-center gap-3">
               <LayoutGrid className="w-6 h-6 text-primary" />
               Templates Favoris
             </h3>
             <div className="space-y-4">
               {templates.slice(0, 2).map((tpl, i) => (
-                <div key={i} className="flex items-center gap-4 p-3 bg-gray-50 rounded-2xl hover:bg-gray-100 transition-all cursor-pointer">
-                  <div className="w-10 h-10 bg-white rounded-xl shadow-sm flex items-center justify-center text-primary">
+                <div key={i} className="flex items-center gap-4 p-3 bg-gray-50 dark:bg-white/5 rounded-2xl hover:bg-gray-100 dark:hover:bg-white/10 transition-all cursor-pointer">
+                  <div className="w-10 h-10 bg-white dark:bg-slate-800 rounded-xl shadow-sm flex items-center justify-center text-primary">
                     {tpl.icon}
                   </div>
                   <div>
-                    <p className="text-sm font-black text-gray-900">{tpl.name}</p>
+                    <p className="text-sm font-black text-gray-900 dark:text-white">{tpl.name}</p>
                     <p className="text-[10px] text-gray-400 font-bold uppercase tracking-tighter">{tpl.category}</p>
                   </div>
                 </div>
@@ -608,15 +618,15 @@ const Dashboard = () => {
         </div>
         <div className="flex gap-3 w-full md:w-auto">
           <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500" />
             <input
               type="text"
               placeholder="Rechercher..."
-              className="pl-10 pr-4 py-3 bg-white border border-gray-100 rounded-xl text-sm w-full md:w-64 focus:ring-2 focus:ring-primary/20 outline-none"
+              className="pl-10 pr-4 py-3 bg-white dark:bg-white/5 border border-gray-100 dark:border-white/10 shadow-sm rounded-xl text-sm w-full md:w-64 focus:ring-2 focus:ring-primary/20 outline-none text-gray-900 dark:text-white"
             />
           </div>
-          <button className="p-3 bg-white border border-gray-100 rounded-xl hover:bg-gray-50">
-            <Filter className="w-5 h-5 text-gray-600" />
+          <button className="p-3 bg-white dark:bg-white/5 border border-gray-100 dark:border-white/10 rounded-xl hover:bg-gray-50 dark:hover:bg-white/10 transition-colors">
+            <Filter className="w-5 h-5 text-gray-600 dark:text-gray-400" />
           </button>
         </div>
       </div>
@@ -626,7 +636,7 @@ const Dashboard = () => {
           <motion.div
             key={tpl.id}
             whileHover={{ y: -5 }}
-            className="bg-white rounded-[32px] border border-gray-100 shadow-sm overflow-hidden group relative"
+            className="bg-white dark:bg-white/5 rounded-[32px] border border-gray-100 dark:border-white/10 shadow-sm overflow-hidden group relative"
           >
             <div
               className="aspect-[4/3] relative overflow-hidden flex items-center justify-center"
@@ -649,14 +659,14 @@ const Dashboard = () => {
                       textColor: getContrastYIQ(tpl.colors[0])
                     });
                   }}
-                  className="px-6 py-3 bg-white text-gray-900 rounded-xl text-xs font-black shadow-lg hover:scale-105 transition-transform"
+                  className="px-6 py-3 bg-white dark:bg-primary text-gray-900 dark:text-white rounded-xl text-xs font-black shadow-lg hover:scale-105 transition-transform"
                 >
                   Personnaliser
                 </button>
               </div>
             </div>
             <div className="p-6">
-              <h4 className="font-bold text-gray-900 mb-1">
+              <h4 className="font-bold text-gray-900 dark:text-white mb-1">
                 {tpl.name}
               </h4>
               <p className="text-xs text-gray-400 font-bold uppercase tracking-widest">
@@ -673,18 +683,18 @@ const Dashboard = () => {
     <motion.div
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
-      className="bg-white rounded-[40px] border border-gray-100 shadow-sm overflow-hidden"
+      className="bg-white dark:bg-white/5 rounded-[40px] border border-gray-100 dark:border-white/10 shadow-sm overflow-hidden"
     >
-      <div className="p-8 border-b border-gray-50 flex justify-between items-center">
-        <h2 className="text-2xl font-black text-gray-900">
+      <div className="p-8 border-b border-gray-50 dark:border-white/10 flex justify-between items-center">
+        <h2 className="text-2xl font-black text-gray-900 dark:text-white">
           Historique des Générations
         </h2>
-        <div className="flex items-center gap-2 px-4 py-2 bg-gray-50 rounded-xl text-xs font-bold text-gray-500">
+        <div className="flex items-center gap-2 px-4 py-2 bg-gray-50 dark:bg-white/10 rounded-xl text-xs font-bold text-gray-500 dark:text-gray-400">
           <HistoryIcon className="w-4 h-4" />
           Toute l'activité
         </div>
       </div>
-      <div className="divide-y divide-gray-50">
+      <div className="divide-y divide-gray-50 dark:divide-white/10">
         {userProfile?.history?.length > 0 ? (
           userProfile.history.slice().reverse().map((h, i) => (
             <div
@@ -696,7 +706,7 @@ const Dashboard = () => {
                   {h.action === 'generation' ? <FileStack className="w-8 h-8" /> : <Shield className="w-8 h-8" />}
                 </div>
                 <div>
-                  <h4 className="font-black text-gray-900 text-lg">
+                  <h4 className="font-black text-gray-900 dark:text-white text-lg">
                     {h.details}
                   </h4>
                   <div className="flex items-center gap-3 text-sm text-gray-400 font-medium">
@@ -707,7 +717,7 @@ const Dashboard = () => {
                 </div>
               </div>
               <div className="flex items-center gap-4">
-                <button className="px-6 py-2 border border-gray-200 rounded-xl text-sm font-bold text-gray-600 hover:bg-white transition-all">
+                <button className="px-6 py-2 border border-gray-200 dark:border-white/10 rounded-xl text-sm font-bold text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-white/5 transition-all">
                   Détails
                 </button>
               </div>
@@ -718,7 +728,7 @@ const Dashboard = () => {
             <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6">
               <Clock className="w-8 h-8 text-gray-300" />
             </div>
-            <h3 className="text-xl font-black text-gray-900 mb-2">
+            <h3 className="text-xl font-black text-gray-900 dark:text-white mb-2">
               Pas encore d'activité
             </h3>
             <p className="text-gray-400 font-medium max-w-sm mx-auto">
@@ -738,14 +748,14 @@ const Dashboard = () => {
     >
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="md:col-span-1 space-y-4">
-          <h3 className="text-xl font-black text-gray-900">Mon Profil</h3>
+          <h3 className="text-xl font-black text-gray-900 dark:text-white">Mon Profil</h3>
           <p className="text-sm text-gray-400 font-medium">
             Gérez vos informations personnelles et votre avatar.
           </p>
         </div>
-        <div className="md:col-span-2 bg-white p-8 rounded-[32px] border border-gray-100 shadow-sm space-y-6">
-          <div className="flex items-center gap-6 pb-6 border-b border-gray-50">
-            <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden border-4 border-white shadow-lg">
+        <div className="md:col-span-2 bg-white dark:bg-white/5 p-8 rounded-[32px] border border-gray-100 dark:border-white/10 shadow-sm space-y-6">
+          <div className="flex items-center gap-6 pb-6 border-b border-gray-50 dark:border-white/10">
+            <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden border-4 border-white dark:border-slate-800 shadow-lg">
               {user?.avatar ? (
                 <img
                   src={user.avatar}
@@ -756,49 +766,49 @@ const Dashboard = () => {
                 <User className="w-10 h-10 text-primary" />
               )}
             </div>
-            <button className="px-4 py-2 bg-gray-900 text-white rounded-xl text-xs font-black shadow-lg">
+            <button className="px-4 py-2 bg-gray-900 dark:bg-primary text-white rounded-xl text-xs font-black shadow-lg">
               Changer l'avatar
             </button>
-            <button className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-black hover:bg-gray-50">
+            <button className="px-4 py-2 border border-gray-200 dark:border-white/10 rounded-xl text-xs font-black text-gray-700 dark:text-white hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
               Supprimer
             </button>
           </div>
           <form onSubmit={handleUpdateProfile} className="space-y-6">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1">
+                <label className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest pl-1">
                   Prénom
                 </label>
                 <input
                   type="text"
                   value={editForm.firstName}
                   onChange={(e) => setEditForm({ ...editForm, firstName: e.target.value })}
-                  className="w-full p-4 bg-gray-50 border-none rounded-2xl text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
+                  className="w-full p-4 bg-gray-50 dark:bg-white/5 border-none rounded-2xl text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none text-gray-900 dark:text-white"
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1">
+                <label className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest pl-1">
                   Nom
                 </label>
                 <input
                   type="text"
                   value={editForm.lastName}
                   onChange={(e) => setEditForm({ ...editForm, lastName: e.target.value })}
-                  className="w-full p-4 bg-gray-50 border-none rounded-2xl text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
+                  className="w-full p-4 bg-gray-50 dark:bg-white/5 border-none rounded-2xl text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none text-gray-900 dark:text-white"
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1">
+              <label className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest pl-1">
                 Email
               </label>
               <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" />
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300 dark:text-gray-600" />
                 <input
                   type="email"
                   value={editForm.email}
                   disabled
-                  className="w-full p-4 pl-12 bg-gray-100 border-none rounded-2xl text-sm font-bold text-gray-400 cursor-not-allowed"
+                  className="w-full p-4 pl-12 bg-gray-100 dark:bg-white/5 border-none rounded-2xl text-sm font-bold text-gray-400 dark:text-gray-600 cursor-not-allowed"
                 />
               </div>
             </div>
@@ -809,9 +819,9 @@ const Dashboard = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-8 border-t border-gray-50">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-8 border-t border-gray-50 dark:border-white/10">
         <div className="md:col-span-1 space-y-4">
-          <h3 className="text-xl font-black text-gray-900">Abonnement</h3>
+          <h3 className="text-xl font-black text-gray-900 dark:text-white">Abonnement</h3>
           <p className="text-sm text-gray-400 font-medium">
             Consultez votre plan actuel et vos factures.
           </p>
@@ -832,10 +842,10 @@ const Dashboard = () => {
               Accès illimité à tous les templates et outils pro.
             </p>
             <div className="flex items-center gap-4">
-              <button className="px-6 py-3 bg-white text-gray-900 rounded-xl text-sm font-black hover:bg-gray-100 transition-all">
+              <button className="px-6 py-3 bg-white dark:bg-primary text-gray-900 dark:text-white rounded-xl text-sm font-black hover:bg-gray-100 dark:hover:bg-primary/90 transition-all">
                 Gérer l'abonnement
               </button>
-              <span className="text-xs text-gray-500 font-bold">
+              <span className="text-xs text-gray-500 dark:text-gray-400 font-bold">
                 Prochain prélèvement le 24/02
               </span>
             </div>
@@ -852,7 +862,7 @@ const Dashboard = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex transition-all duration-300 font-outfit">
+    <div className="min-h-screen bg-[var(--dashboard-bg)] flex transition-all duration-300 font-outfit">
       <SideMenu isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
 
       <main
@@ -870,7 +880,7 @@ const Dashboard = () => {
                 Namster Experience
               </span>
             </div>
-            <h1 className="text-5xl font-black text-gray-900 tracking-tight leading-tight">
+            <h1 className="text-5xl font-black text-gray-900 dark:text-white tracking-tight leading-tight">
               {activeTab === "overview"
                 ? `Bonjour, ${user?.firstName}`
                 : activeTab === "templates"
@@ -879,7 +889,7 @@ const Dashboard = () => {
                     ? "Historique des Campagnes"
                     : "Paramètres du Profil"}
             </h1>
-            <p className="text-gray-500 font-medium mt-2">
+            <p className="text-gray-500 dark:text-gray-400 font-medium mt-2">
               {activeTab === "overview"
                 ? "Gérez vos invitations et optimisez votre flux de travail."
                 : activeTab === "templates"
@@ -911,13 +921,13 @@ const Dashboard = () => {
             />
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white rounded-[40px] shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden relative z-10 flex flex-col md:flex-row"
+              className="bg-white dark:bg-slate-900 rounded-[40px] shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden relative z-10 flex flex-col md:flex-row"
             >
               {/* Left: Inputs */}
-              <div className="w-full md:w-1/3 p-8 bg-gray-50 border-r border-gray-100 overflow-y-auto">
+              <div className="w-full md:w-1/3 p-8 bg-gray-50 dark:bg-white/5 border-r border-gray-100 dark:border-white/10 overflow-y-auto">
                 <div className="mb-8">
-                  <h3 className="text-2xl font-black text-gray-900 mb-2">Personnalisation</h3>
-                  <p className="text-sm text-gray-500 font-medium">Remplissez les détails de votre événement.</p>
+                  <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-2">Personnalisation</h3>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">Remplissez les détails de votre événement.</p>
                 </div>
 
                 <div className="space-y-4">
@@ -925,7 +935,7 @@ const Dashboard = () => {
                     <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 mb-1 block">Titre de l'événement</label>
                     <input
                       type="text"
-                      className="w-full p-4 bg-white rounded-xl border-none shadow-sm text-sm font-bold"
+                      className="w-full p-4 bg-white dark:bg-white/5 dark:text-white rounded-xl border-none shadow-sm text-sm font-bold placeholder:text-gray-400 dark:placeholder:text-gray-600 focus:ring-2 focus:ring-primary/20 outline-none"
                       placeholder="Ex: Mariage de Sarah & Tom"
                       value={customizationData.title}
                       onChange={(e) => setCustomizationData({ ...customizationData, title: e.target.value })}
@@ -936,7 +946,7 @@ const Dashboard = () => {
                       <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 mb-1 block">Date</label>
                       <input
                         type="date"
-                        className="w-full p-4 bg-white rounded-xl border-none shadow-sm text-sm font-bold"
+                        className="w-full p-4 bg-white dark:bg-white/5 dark:text-white rounded-xl border-none shadow-sm text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
                         value={customizationData.date}
                         onChange={(e) => setCustomizationData({ ...customizationData, date: e.target.value })}
                       />
@@ -945,7 +955,7 @@ const Dashboard = () => {
                       <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 mb-1 block">Heure</label>
                       <input
                         type="time"
-                        className="w-full p-4 bg-white rounded-xl border-none shadow-sm text-sm font-bold"
+                        className="w-full p-4 bg-white dark:bg-white/5 dark:text-white rounded-xl border-none shadow-sm text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
                         value={customizationData.time}
                         onChange={(e) => setCustomizationData({ ...customizationData, time: e.target.value })}
                       />
@@ -955,7 +965,7 @@ const Dashboard = () => {
                     <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 mb-1 block">Lieu</label>
                     <input
                       type="text"
-                      className="w-full p-4 bg-white rounded-xl border-none shadow-sm text-sm font-bold"
+                      className="w-full p-4 bg-white dark:bg-white/5 dark:text-white rounded-xl border-none shadow-sm text-sm font-bold placeholder:text-gray-400 dark:placeholder:text-gray-600 focus:ring-2 focus:ring-primary/20 outline-none"
                       placeholder="Ex: Château de Versailles"
                       value={customizationData.location}
                       onChange={(e) => setCustomizationData({ ...customizationData, location: e.target.value })}
@@ -965,7 +975,7 @@ const Dashboard = () => {
                     <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 mb-1 block">Message / Description</label>
                     <textarea
                       rows={4}
-                      className="w-full p-4 bg-white rounded-xl border-none shadow-sm text-sm font-medium resize-none"
+                      className="w-full p-4 bg-white dark:bg-white/5 dark:text-white rounded-xl border-none shadow-sm text-sm font-medium resize-none placeholder:text-gray-400 dark:placeholder:text-gray-600 focus:ring-2 focus:ring-primary/20 outline-none"
                       placeholder="Nous serions ravis de vous compter parmi nous..."
                       value={customizationData.description}
                       onChange={(e) => setCustomizationData({ ...customizationData, description: e.target.value })}
@@ -978,20 +988,20 @@ const Dashboard = () => {
                       <div className="flex gap-2">
                         <button
                           onClick={() => setCustomizationData({ ...customizationData, bgType: 'gradient' })}
-                          className={`flex-1 py-3 rounded-xl text-xs font-bold border-2 transition-all ${customizationData.bgType === 'gradient' ? 'border-primary bg-primary/5 text-primary' : 'border-gray-100 text-gray-400'}`}
+                          className={`flex-1 py-3 rounded-xl text-xs font-bold border-2 transition-all ${customizationData.bgType === 'gradient' ? 'border-primary bg-primary/5 text-primary' : 'border-gray-100 dark:border-white/10 text-gray-400'}`}
                         >
                           Dégradé
                         </button>
                         <button
                           onClick={() => setCustomizationData({ ...customizationData, bgType: 'image' })}
-                          className={`flex-1 py-3 rounded-xl text-xs font-bold border-2 transition-all ${customizationData.bgType === 'image' ? 'border-primary bg-primary/5 text-primary' : 'border-gray-100 text-gray-400'}`}
+                          className={`flex-1 py-3 rounded-xl text-xs font-bold border-2 transition-all ${customizationData.bgType === 'image' ? 'border-primary bg-primary/5 text-primary' : 'border-gray-100 dark:border-white/10 text-gray-400'}`}
                         >
                           Image
                         </button>
                       </div>
 
                       {customizationData.bgType === 'image' ? (
-                        <div className="space-y-4 p-4 bg-white rounded-2xl shadow-sm">
+                        <div className="space-y-4 p-4 bg-white dark:bg-white/5 rounded-2xl shadow-sm border border-gray-100 dark:border-white/10">
                           <input
                             type="file"
                             accept="image/*"
@@ -1012,7 +1022,7 @@ const Dashboard = () => {
                                 <button
                                   key={pos}
                                   onClick={() => setCustomizationData({ ...customizationData, bgPosition: pos })}
-                                  className={`flex-1 py-2 rounded-lg text-[10px] font-bold border transition-all ${customizationData.bgPosition === pos ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-400'}`}
+                                  className={`flex-1 py-2 rounded-lg text-[10px] font-bold border transition-all ${customizationData.bgPosition === pos ? 'bg-gray-900 dark:bg-primary text-white border-transparent' : 'bg-gray-50 dark:bg-white/5 text-gray-400 border-gray-100 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10'}`}
                                 >
                                   {pos === 'full' ? 'FULL COVER' : pos.toUpperCase()}
                                 </button>
@@ -1053,7 +1063,7 @@ const Dashboard = () => {
                           <div>
                             <label className="text-[10px] text-gray-400 font-bold mb-1 block">Police</label>
                             <select
-                              className="w-full p-4 bg-white rounded-xl border-none shadow-sm text-sm font-bold"
+                              className="w-full p-4 bg-white dark:bg-white/5 dark:text-white rounded-xl border-none shadow-sm text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
                               value={customizationData.fontFamily}
                               onChange={(e) => setCustomizationData({ ...customizationData, fontFamily: e.target.value })}
                             >
@@ -1080,14 +1090,14 @@ const Dashboard = () => {
                 <div className="mt-8 pt-8 border-t border-gray-200">
                   <button
                     onClick={handleFinalizeTemplate}
-                    className="w-full py-4 bg-primary text-white rounded-2xl font-black shadow-xl shadow-primary/20 hover:scale-[1.02] transition-transform flex items-center justify-center gap-2"
+                    className="w-full py-4 bg-primary text-white rounded-2xl font-black shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2"
                   >
                     <Sparkles className="w-5 h-5" />
                     Terminer & Ajouter les Invités
                   </button>
                   <button
                     onClick={() => setSelectedTemplate(null)}
-                    className="w-full py-4 mt-3 text-gray-400 font-bold hover:text-gray-600 transition-colors"
+                    className="w-full py-4 mt-3 text-gray-400 dark:text-gray-500 font-bold hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
                   >
                     Annuler
                   </button>
@@ -1096,12 +1106,12 @@ const Dashboard = () => {
 
               {/* Right: Live Preview */}
               <div className="w-full md:w-2/3 bg-gray-200/50 p-8 flex items-center justify-center relative">
-                <div className="absolute top-8 right-8 bg-white/80 backdrop-blur-md px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest text-gray-500 pointer-events-none">
+                <div className="absolute top-8 right-8 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest text-gray-500 dark:text-gray-400 pointer-events-none">
                   Aperçu en temps réel
                 </div>
                 <canvas
                   ref={canvasRef}
-                  className="max-w-full max-h-[80vh] shadow-2xl rounded-sm bg-white"
+                  className="max-w-full max-h-[80vh] shadow-2xl rounded-sm bg-white dark:ring-4 dark:ring-white/10"
                 />
               </div>
             </motion.div>

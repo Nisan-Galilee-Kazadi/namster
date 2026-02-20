@@ -18,6 +18,7 @@ import {
     X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import ThemeToggle from './ThemeToggle';
 
 const SideMenu = ({ isCollapsed, setIsCollapsed }) => {
     const { user, logout } = useAuth();
@@ -38,13 +39,13 @@ const SideMenu = ({ isCollapsed, setIsCollapsed }) => {
     const NavContent = ({ isMobile = false }) => (
         <>
             {/* Logo Section */}
-            <div className={`p-6 border-b border-gray-50 ${isMobile ? 'flex justify-between items-center' : ''}`}>
+            <div className={`p-6 border-b border-gray-100 dark:border-white/10 ${isMobile ? 'flex justify-between items-center' : ''}`}>
                 <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-linear-to-br from-primary to-accent rounded-xl flex items-center justify-center text-white font-black text-xl shrink-0 shadow-lg shadow-primary/20">
                         N
                     </div>
                     {(!isCollapsed || isMobile) && (
-                        <span className="text-xl font-black text-gray-900 tracking-tight whitespace-nowrap">
+                        <span className="text-xl font-black text-gray-900 dark:text-white tracking-tight whitespace-nowrap">
                             Namster<span className="text-primary">.</span>
                         </span>
                     )}
@@ -67,7 +68,7 @@ const SideMenu = ({ isCollapsed, setIsCollapsed }) => {
                             flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition-all relative group
                             ${isActive
                                 ? 'bg-primary/10 text-primary shadow-xs'
-                                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'}
+                                : 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white'}
                         `}
                     >
                         <div className="shrink-0">{item.icon}</div>
@@ -84,16 +85,16 @@ const SideMenu = ({ isCollapsed, setIsCollapsed }) => {
             </div>
 
             {/* User & Premium Section */}
-            <div className="p-4 border-t border-gray-50 space-y-4">
+            <div className="p-4 border-t border-gray-100 dark:border-white/10 space-y-4">
                 {(!isCollapsed || isMobile) ? (
                     <div>
-                        <div className="p-4 bg-gray-50/50 rounded-2xl flex items-center gap-3 border border-gray-50/50">
+                        <div className="p-4 bg-gray-50/50 dark:bg-white/5 rounded-2xl flex items-center gap-3 border border-gray-100 dark:border-white/5">
                             <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center overflow-hidden shrink-0">
                                 {user?.avatar ? <img src={user.avatar} alt="" className="w-full h-full object-cover" /> : <User className="w-5 h-5 text-primary" />}
                             </div>
                             <div className="flex-1 overflow-hidden">
-                                <p className="text-xs font-bold text-gray-900 truncate">{user?.firstName} {user?.lastName}</p>
-                                <p className="text-[10px] font-medium text-gray-500 truncate">{user?.email}</p>
+                                <p className="text-xs font-bold text-gray-900 dark:text-white truncate">{user?.firstName} {user?.lastName}</p>
+                                <p className="text-[10px] font-medium text-gray-500 dark:text-gray-400 truncate">{user?.email}</p>
                             </div>
                         </div>
 
@@ -114,13 +115,16 @@ const SideMenu = ({ isCollapsed, setIsCollapsed }) => {
                     </div>
                 )}
 
-                <button
-                    onClick={logout}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold text-red-500 hover:bg-red-50 transition-all ${isCollapsed && !isMobile ? 'justify-center' : ''}`}
-                >
-                    <LogOut className="w-5 h-5 shrink-0" />
-                    {(!isCollapsed || isMobile) && <span>Déconnexion</span>}
-                </button>
+                <div className="flex items-center justify-between gap-4">
+                    <button
+                        onClick={logout}
+                        className={`flex-1 flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all ${isCollapsed && !isMobile ? 'justify-center' : ''}`}
+                    >
+                        <LogOut className="w-5 h-5 shrink-0" />
+                        {(!isCollapsed || isMobile) && <span>Déconnexion</span>}
+                    </button>
+                    {(!isCollapsed || isMobile) && <ThemeToggle />}
+                </div>
             </div>
         </>
     );
@@ -153,7 +157,7 @@ const SideMenu = ({ isCollapsed, setIsCollapsed }) => {
                             animate={{ x: 0 }}
                             exit={{ x: '100%' }}
                             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                            className="fixed right-0 top-0 h-full w-[280px] bg-white z-[101] flex flex-col shadow-2xl lg:hidden"
+                            className="fixed right-0 top-0 h-full w-[280px] bg-white dark:bg-slate-900 z-[101] flex flex-col shadow-2xl lg:hidden"
                         >
                             <NavContent isMobile />
                         </motion.div>
@@ -165,12 +169,12 @@ const SideMenu = ({ isCollapsed, setIsCollapsed }) => {
             <motion.div
                 initial={false}
                 animate={{ width: isCollapsed ? 80 : 280 }}
-                className="h-screen bg-white border-r border-gray-100 flex-col fixed left-0 top-0 z-50 shadow-xl shadow-gray-200/50 hidden lg:flex"
+                className="h-screen bg-white dark:bg-slate-900 border-r border-gray-100 dark:border-white/10 flex-col fixed left-0 top-0 z-50 shadow-xl shadow-gray-200/50 dark:shadow-none hidden lg:flex"
             >
                 {/* Toggle Button */}
                 <button
                     onClick={() => setIsCollapsed(!isCollapsed)}
-                    className="absolute -right-3 top-10 w-6 h-6 bg-white border border-gray-100 rounded-full flex items-center justify-center text-gray-400 hover:text-primary shadow-sm z-50 transition-colors"
+                    className="absolute -right-3 top-10 w-6 h-6 bg-white dark:bg-slate-800 border border-gray-100 dark:border-white/10 rounded-full flex items-center justify-center text-gray-400 hover:text-primary shadow-sm z-50 transition-colors"
                 >
                     {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
                 </button>

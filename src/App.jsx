@@ -9,6 +9,8 @@ import AdminDashboard from './pages/AdminDashboard';
 import Feedback from './pages/Feedback';
 import ScrollToTop from './components/ScrollToTop';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
+import Demo from './pages/Demo';
 
 const PrivateRoute = ({ children, adminOnly = false }) => {
   const { user, loading } = useAuth();
@@ -61,6 +63,7 @@ function AppContent() {
           }
         />
         <Route path="/feedback" element={<PrivateRoute><Feedback /></PrivateRoute>} />
+        <Route path="/demo" element={<Demo />} />
         {/* Fillers for other menu items */}
         <Route path="/templates" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
         <Route path="/history" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
@@ -72,9 +75,11 @@ function AppContent() {
 
 function App() {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

@@ -114,26 +114,23 @@ const Features = () => {
                     className="space-y-12"
                 >
                     <header className="text-center max-w-3xl mx-auto">
-                        <motion.div variants={itemVariants} className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/10 border border-accent/20 text-accent text-xs font-bold uppercase tracking-widest mb-6">
-                            <Shield className="w-3.5 h-3.5" /> Puissance & Sécurité
-                        </motion.div>
-                        <motion.h1 variants={itemVariants} className="text-4xl md:text-5xl font-black text-gray-900 mb-6">
+                        <motion.h1 variants={itemVariants} className="text-4xl md:text-5xl font-black text-gray-900 dark:text-white mb-6">
                             Des fonctionnalités <span className="text-primary tracking-tight">pensées pour vous.</span>
                         </motion.h1>
-                        <motion.p variants={itemVariants} className="text-lg text-gray-500 font-medium">
-                            Namster combine simplicité d'utilisation et puissance de traitement pour vous offrir le meilleur générateur d'invitations du marché.
+                        <motion.p variants={itemVariants} className="text-lg text-gray-500 dark:text-white font-medium">
+                            Namster combine simplicité d'utilisation et puissance de traitement pour l'insertion automatique de noms sur vos badges et invitations.
                         </motion.p>
                     </header>
 
                     <section className="grid md:grid-cols-2 gap-6">
                         {featuresList.map((f, i) => (
                             <motion.div key={i} variants={itemVariants}>
-                                <Card className="h-full group hover:bg-white/60 transition-all duration-500">
-                                    <div className="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500">
+                                <Card className="h-full group hover:bg-white/60 dark:hover:bg-slate-800/40 transition-all duration-500 border border-white/60 dark:border-white/10">
+                                    <div className="w-12 h-12 bg-gray-50 dark:bg-slate-800 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500 shadow-sm">
                                         {f.icon}
                                     </div>
-                                    <h2 className="text-xl font-bold text-gray-900 mb-3">{f.title}</h2>
-                                    <p className="text-gray-500 font-medium leading-relaxed">{f.desc}</p>
+                                    <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-3">{f.title}</h2>
+                                    <p className="text-gray-500 dark:text-white font-medium leading-relaxed">{f.desc}</p>
                                 </Card>
                             </motion.div>
                         ))}
@@ -143,21 +140,21 @@ const Features = () => {
                         <div className="absolute inset-0 bg-primary/5 rounded-3xl -rotate-1" />
                         <motion.div
                             variants={itemVariants}
-                            className="relative glass-card p-8 md:p-12 border border-white/60 shadow-2xl overflow-hidden"
+                            className="relative glass-card p-8 md:p-12 border border-white/60 dark:border-white/10 shadow-2xl overflow-hidden"
                         >
                             <div className="grid lg:grid-cols-2 gap-12 items-center">
                                 <div>
-                                    <h2 className="text-3xl font-black text-gray-900 mb-6 flex items-center gap-3">
+                                    <h2 className="text-3xl font-black text-gray-900 dark:text-white mb-6 flex items-center gap-3">
                                         <MessageSquare className="w-8 h-8 text-primary" /> Un Feedback ?
                                     </h2>
-                                    <p className="text-gray-500 font-medium mb-8">
+                                    <p className="text-gray-500 dark:text-white font-medium mb-8">
                                         Votre avis nous aide à faire évoluer Namster. Une idée de fonctionnalité ou un bug à signaler ? Utilisez ce formulaire.
                                     </p>
                                     <div className="space-y-4">
                                         <div className="flex items-center gap-3 text-sm font-bold text-primary">
                                             <Sparkles className="w-4 h-4" /> Réponse sous 24h garantie
                                         </div>
-                                        <div className="flex items-center gap-3 text-sm font-bold text-gray-400">
+                                        <div className="flex items-center gap-3 text-sm font-bold text-gray-400 dark:text-white">
                                             <Shield className="w-4 h-4" /> Vos données restent privées
                                         </div>
                                     </div>
@@ -210,7 +207,7 @@ const Features = () => {
                     </section>
                 </motion.div>
 
-                <footer className="mt-20 py-8 border-t border-gray-100 text-center text-sm font-medium text-gray-400">
+                <footer className="mt-20 py-8 border-t border-gray-100 dark:border-white/10 text-center text-sm font-medium text-gray-400 dark:text-white">
                     <p>© {new Date().getFullYear()} <span className="text-primary">Namster</span> Premium. Développé par Nisan-Galilée Kazadi.</p>
                 </footer>
             </div>

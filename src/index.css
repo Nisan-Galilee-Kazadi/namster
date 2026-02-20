@@ -8,17 +8,37 @@
   --font-sans: 'Outfit', 'Inter', sans-serif;
 }
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --glass-bg: rgba(255, 255, 255, 0.7);
   --glass-border: rgba(255, 255, 255, 0.4);
   --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+  --bg-gradient: radial-gradient(circle at top right, #f0f9ff, #e0f2fe, #ffffff);
+  --text-main: #111827;
+  --text-muted: #6b7280;
+  --nav-bg: rgba(255, 255, 255, 0.85);
+  --dashboard-bg: #F8FAFC;
+}
+
+.dark {
+  --glass-bg: rgba(15, 23, 42, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+  --bg-gradient: radial-gradient(circle at top right, #0f172a, #111e33, #020617);
+  --text-main: #ffffff;
+  --text-muted: #cbd5e1;
+  --nav-bg: rgba(30, 41, 59, 0.75);
+  --dashboard-bg: #0f172a;
 }
 
 body {
-  background: radial-gradient(circle at top right, #f0f9ff, #e0f2fe, #ffffff);
+  background: var(--bg-gradient);
+  color: var(--text-main);
   min-height: 100vh;
   margin: 0;
   -webkit-font-smoothing: antialiased;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
 .glass-card {
@@ -97,6 +117,10 @@ body {
 
 ::-webkit-scrollbar-track {
   background: rgba(0, 0, 0, 0.05);
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
 }
 
 ::-webkit-scrollbar-thumb {
