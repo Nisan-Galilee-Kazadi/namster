@@ -308,7 +308,7 @@ const AdminDashboard = () => {
     );
 
     return (
-        <div className="min-h-screen bg-[var(--dashboard-bg)] flex transition-all duration-300">
+        <div className="min-h-screen dashboard-bg flex transition-all duration-300">
             <SideMenu isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
 
             <main className={`flex-1 transition-all duration-300 p-6 md:p-8 ml-0 ${isCollapsed ? 'lg:ml-20' : 'lg:ml-[280px]'}`}>

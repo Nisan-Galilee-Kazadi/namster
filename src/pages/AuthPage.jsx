@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Lock, ArrowRight, User, Phone, Calendar, Info, ChevronLeft, ChevronRight, Apple } from 'lucide-react';
+import { Mail, Lock, ArrowRight, User, Phone, Calendar, Info, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useGoogleLogin } from '@react-oauth/google';
+import { useTranslation } from 'react-i18next';
 import Button from '../components/Button';
 
 const AuthPage = ({ mode = 'login' }) => {
+    const { t } = useTranslation();
     const { login, register, googleLogin } = useAuth();
     const navigate = useNavigate();
     const [step, setStep] = useState(1);
@@ -28,14 +30,14 @@ const AuthPage = ({ mode = 'login' }) => {
                 await googleLogin(tokenResponse.access_token);
                 navigate('/dashboard');
             } catch (err) {
-                setError("Erreur lors de la connexion Google");
+                setError(t('auth.error_google'));
             } finally {
                 setLoading(false);
             }
         },
         onError: (error) => {
             console.error('Google login error:', error);
-            setError("La connexion Google a échoué");
+            setError(t('auth.error_google_failed'));
         }
     });
 
@@ -45,7 +47,7 @@ const AuthPage = ({ mode = 'login' }) => {
 
         if (mode === 'signup' && step === 1) {
             if (!formData.firstName || !formData.lastName || !formData.email || !formData.password) {
-                setError("Veuillez remplir tous les champs obligatoires.");
+                setError(t('auth.error_required'));
                 return;
             }
             setStep(2);
@@ -61,14 +63,14 @@ const AuthPage = ({ mode = 'login' }) => {
             }
             navigate('/dashboard');
         } catch (err) {
-            setError(err.response?.data?.error || 'Une erreur est survenue');
+            setError(err.response?.data?.error || t('auth.error_generic'));
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+        <div className="min-h-screen dashboard-bg flex items-center justify-center p-4">
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -76,10 +78,12 @@ const AuthPage = ({ mode = 'login' }) => {
             >
                 <div className="text-center mb-8">
                     <h1 className="text-3xl font-black text-gray-900 mb-2">
-                        {mode === 'login' ? 'Bienvenue' : 'Rejoignez Namster'}
+                        {mode === 'login' ? t('auth.login_title') : t('auth.signup_title')}
                     </h1>
                     <p className="text-gray-500 font-medium">
-                        {mode === 'login' ? 'Connectez-vous pour accéder à vos invitations' : (step === 1 ? 'Créez votre compte en quelques secondes' : 'Finalisez votre profil')}
+                        {mode === 'login'
+                            ? t('auth.login_subtitle')
+                            : (step === 1 ? t('auth.signup_subtitle_step1') : t('auth.signup_subtitle_step2'))}
                     </p>
                 </div>
 
@@ -103,7 +107,7 @@ const AuthPage = ({ mode = 'login' }) => {
                                     <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                                     <input
                                         type="email"
-                                        placeholder="Email"
+                                        placeholder={t('auth.email', 'Email')}
                                         className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-transparent focus:border-primary focus:bg-white rounded-2xl outline-hidden transition-all text-sm font-medium"
                                         value={formData.email}
                                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -115,7 +119,7 @@ const AuthPage = ({ mode = 'login' }) => {
                                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                                     <input
                                         type="password"
-                                        placeholder="Mot de passe"
+                                        placeholder={t('auth.password')}
                                         className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-transparent focus:border-primary focus:bg-white rounded-2xl outline-hidden transition-all text-sm font-medium"
                                         value={formData.password}
                                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
@@ -136,7 +140,7 @@ const AuthPage = ({ mode = 'login' }) => {
                                         <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                                         <input
                                             type="text"
-                                            placeholder="Prénom"
+                                            placeholder={t('auth.firstname')}
                                             className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-transparent focus:border-primary focus:bg-white rounded-2xl outline-hidden transition-all text-sm font-medium"
                                             value={formData.firstName}
                                             onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
@@ -147,7 +151,7 @@ const AuthPage = ({ mode = 'login' }) => {
                                         <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                                         <input
                                             type="text"
-                                            placeholder="Nom"
+                                            placeholder={t('auth.lastname')}
                                             className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-transparent focus:border-primary focus:bg-white rounded-2xl outline-hidden transition-all text-sm font-medium"
                                             value={formData.lastName}
                                             onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
@@ -172,7 +176,7 @@ const AuthPage = ({ mode = 'login' }) => {
                                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                                     <input
                                         type="password"
-                                        placeholder="Mot de passe"
+                                        placeholder={t('auth.password')}
                                         className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-transparent focus:border-primary focus:bg-white rounded-2xl outline-hidden transition-all text-sm font-medium"
                                         value={formData.password}
                                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
@@ -193,20 +197,20 @@ const AuthPage = ({ mode = 'login' }) => {
                                     onClick={() => setStep(1)}
                                     className="flex items-center gap-1 text-xs font-bold text-primary hover:underline mb-2"
                                 >
-                                    <ChevronLeft className="w-3 h-3" /> Retour
+                                    <ChevronLeft className="w-3 h-3" /> {t('auth.back')}
                                 </button>
                                 <div className="relative">
                                     <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                                     <input
                                         type="tel"
-                                        placeholder="Téléphone (Optionnel)"
+                                        placeholder={t('auth.phone')}
                                         className="w-full pl-12 pr-4 py-3 bg-gray-50 border border-transparent focus:border-primary focus:bg-white rounded-2xl outline-hidden transition-all text-sm font-medium"
                                         value={formData.phone}
                                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                                     />
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-4">Date de naissance</label>
+                                    <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-4">{t('auth.birthdate')}</label>
                                     <div className="relative">
                                         <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                                         <input
@@ -222,8 +226,14 @@ const AuthPage = ({ mode = 'login' }) => {
                     </AnimatePresence>
 
                     <Button type="submit" className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 group bg-primary hover:bg-primary-dark shadow-xl shadow-primary/20" disabled={loading}>
-                        {loading ? 'Chargement...' : (mode === 'login' ? 'Se connecter' : (step === 1 ? 'Continuer' : "S'inscrire"))}
-                        {!loading && (mode === 'signup' && step === 1 ? <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" /> : <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />)}
+                        {loading
+                            ? t('auth.loading')
+                            : (mode === 'login'
+                                ? t('auth.btn_login')
+                                : (step === 1 ? t('auth.btn_continue') : t('auth.btn_register')))}
+                        {!loading && (mode === 'signup' && step === 1
+                            ? <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                            : <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />)}
                     </Button>
                 </form>
 
@@ -231,7 +241,7 @@ const AuthPage = ({ mode = 'login' }) => {
                     <>
                         <div className="mt-8 relative text-center">
                             <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-100"></div></div>
-                            <span className="relative px-4 bg-white text-xs font-bold text-gray-400 uppercase tracking-widest">Ou continuer avec</span>
+                            <span className="relative px-4 bg-white text-xs font-bold text-gray-400 uppercase tracking-widest">{t('auth.or_continue')}</span>
                         </div>
 
                         <div className="grid grid-cols-1 gap-3 mt-6">
@@ -253,9 +263,9 @@ const AuthPage = ({ mode = 'login' }) => {
 
                 <p className="mt-8 text-center text-sm font-medium text-gray-500">
                     {mode === 'login' ? (
-                        <>Pas encore de compte ? <Link to="/signup" className="text-primary hover:underline font-bold">Inscrivez-vous</Link></>
+                        <>{t('auth.no_account')} <Link to="/signup" className="text-primary hover:underline font-bold">{t('auth.register_link')}</Link></>
                     ) : (
-                        <>Déjà un compte ? <Link to="/login" className="text-primary hover:underline font-bold">Connectez-vous</Link></>
+                        <>{t('auth.already_account')} <Link to="/login" className="text-primary hover:underline font-bold">{t('auth.login_link')}</Link></>
                     )}
                 </p>
             </motion.div>
@@ -264,3 +274,4 @@ const AuthPage = ({ mode = 'login' }) => {
 };
 
 export default AuthPage;
+

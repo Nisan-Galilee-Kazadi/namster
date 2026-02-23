@@ -27,8 +27,10 @@ import {
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import SideMenu from "../components/SideMenu";
 import { useAuth } from "../context/AuthContext";
+import { useTranslation } from "react-i18next";
 
 const Dashboard = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -97,10 +99,10 @@ const Dashboard = () => {
       const headers = { Authorization: `Bearer ${token}` };
       await axios.put(`${API_BASE}/api/auth/profile`, editForm, { headers });
       fetchDashboardData();
-      alert("Profil mis à jour avec succès !");
+      alert(t('dashboard.profile_updated_success'));
     } catch (err) {
       console.error("Failed to update profile:", err);
-      alert("Erreur lors de la mise à jour du profil.");
+      alert(t('dashboard.profile_updated_error'));
     }
   };
 
@@ -111,8 +113,8 @@ const Dashboard = () => {
   const templates = [
     {
       id: 1,
-      name: "Rose Éternelle",
-      category: "Mariage",
+      nameKey: "dashboard.templates.rose_eternelle",
+      categoryKey: "dashboard.template_categories.wedding",
       colors: ["#fad0c4", "#ffd1ff"],
       bgStyle: "linear-gradient(135deg, #fad0c4 0%, #ffd1ff 100%)",
       icon: <Sparkles />,
@@ -122,8 +124,8 @@ const Dashboard = () => {
     },
     {
       id: 2,
-      name: "Soirée Gold",
-      category: "Gala",
+      nameKey: "dashboard.templates.soiree_gold",
+      categoryKey: "dashboard.template_categories.gala",
       colors: ["#1a1a1a", "#434343"],
       bgStyle: "linear-gradient(to bottom, #1a1a1a, #434343)",
       icon: <Star />,
@@ -134,8 +136,8 @@ const Dashboard = () => {
     },
     {
       id: 3,
-      name: "Anniversaire Fun",
-      category: "Fête",
+      nameKey: "dashboard.templates.anniversaire_fun",
+      categoryKey: "dashboard.template_categories.party",
       colors: ["#84fab0", "#8fd3f4"],
       bgStyle: "linear-gradient(120deg, #84fab0 0%, #8fd3f4 100%)",
       icon: <Zap />,
@@ -145,8 +147,8 @@ const Dashboard = () => {
     },
     {
       id: 4,
-      name: "Minimalist Modern",
-      category: "Corporate",
+      nameKey: "dashboard.templates.minimalist_modern",
+      categoryKey: "dashboard.template_categories.corporate",
       colors: ["#ffffff", "#f5f5f5"],
       bgStyle: "linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%)",
       icon: <LayoutGrid />,
@@ -156,8 +158,8 @@ const Dashboard = () => {
     },
     {
       id: 5,
-      name: "Luxury Black",
-      category: "VIP",
+      nameKey: "dashboard.templates.luxury_black",
+      categoryKey: "dashboard.template_categories.vip",
       colors: ["#000000", "#1a1a1a"],
       bgStyle: "linear-gradient(135deg, #000000 0%, #1a1a1a 100%)",
       icon: <Shield />,
@@ -324,7 +326,7 @@ const Dashboard = () => {
     // 1. Title
     const titleSize = layout === "modern" ? 72 : 56;
     ctx.font = `bold ${titleSize}px "${customizationData.fontFamily}", sans-serif`;
-    ctx.fillText(customizationData.title || "L'ÉVÉNEMENT", centerX, startY);
+    ctx.fillText(customizationData.title || t('template_modal.canvas_default_title'), centerX, startY);
 
     // Separator
     ctx.strokeStyle = textColor;
@@ -339,14 +341,14 @@ const Dashboard = () => {
 
     // 2. Date & Time
     ctx.font = `normal 28px "${customizationData.fontFamily}", sans-serif`;
-    ctx.fillText((customizationData.date || "24 MARS 2026"), centerX, startY + 80);
+    ctx.fillText((customizationData.date || t('template_modal.canvas_default_date')), centerX, startY + 80);
     ctx.font = `300 20px "${customizationData.fontFamily}", sans-serif`;
-    ctx.fillText(customizationData.time || "À PARTIR DE 19:00", centerX, startY + 115);
+    ctx.fillText(customizationData.time || t('template_modal.canvas_default_time'), centerX, startY + 115);
 
     // 3. Description
     ctx.font = `italic 18px "${customizationData.fontFamily}", sans-serif`;
     ctx.globalAlpha = 0.8;
-    const descText = customizationData.description || "Nous avons l'immense honneur de vous inviter à célébrer ce moment unique à nos côtés. Votre présence est le plus beau des cadeaux.";
+    const descText = customizationData.description || t('template_modal.canvas_default_description');
     const words = descText.split(' ');
     let line = '';
     let currY = startY + 180;
@@ -369,8 +371,8 @@ const Dashboard = () => {
     ctx.globalAlpha = 1.0;
     ctx.font = `bold 22px "${customizationData.fontFamily}", sans-serif`;
     const placeholderY = currY + 60;
-    ctx.fillText("Invité : ........................................", centerX, placeholderY);
-    ctx.fillText("Table N° : .........", centerX, placeholderY + 40);
+    ctx.fillText(t('template_modal.canvas_guest_line'), centerX, placeholderY);
+    ctx.fillText(t('template_modal.canvas_table_line'), centerX, placeholderY + 40);
 
     // 5. Signature App (Bottom Right)
     ctx.save();
@@ -378,13 +380,13 @@ const Dashboard = () => {
     ctx.fillStyle = textColor;
     ctx.globalAlpha = 0.3;
     ctx.font = "bold 13px 'Outfit', sans-serif";
-    ctx.fillText("Design by Namster", width - 20, height - 20);
+    ctx.fillText(t('template_modal.canvas_signature'), width - 20, height - 20);
     ctx.restore();
 
     // 6. Location
     ctx.globalAlpha = 1.0;
     ctx.font = `bold 22px "${customizationData.fontFamily}", sans-serif`;
-    ctx.fillText(" " + (customizationData.location || "PARIS, FRANCE"), centerX, height - 60);
+    ctx.fillText(" " + (customizationData.location || t('template_modal.canvas_default_location')), centerX, height - 60);
   };
 
   const handleFinalizeTemplate = async () => {
@@ -416,21 +418,21 @@ const Dashboard = () => {
 
   const stats = [
     {
-      label: "Invitations Générées",
+      label: t('dashboard.stat_invitations'),
       val: userStats.invitationsGénérées,
       icon: <FileStack className="w-5 h-5" />,
       color: "bg-blue-500",
       shadow: "shadow-blue-500/20",
     },
     {
-      label: "Opérations Récentes",
+      label: t('dashboard.stat_recent'),
       val: userStats.opérationsGénérations,
       icon: <Clock className="w-5 h-5" />,
       color: "bg-orange-500",
       shadow: "shadow-orange-500/20",
     },
     {
-      label: "Précision de Design",
+      label: t('dashboard.stat_precision'),
       val: `${userStats.precision}%`,
       icon: <TrendingUp className="w-5 h-5" />,
       color: "bg-purple-500",
@@ -478,10 +480,10 @@ const Dashboard = () => {
           <div className="flex justify-between items-center mb-8 relative z-10">
             <div>
               <h3 className="text-2xl font-black text-gray-900 dark:text-white">
-                Activité Récente
+                {t('dashboard.recent_activity')}
               </h3>
               <p className="text-sm text-gray-400 dark:text-gray-500 font-bold">
-                Vos 5 dernières générations
+                {t('dashboard.last_5')}
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -490,7 +492,7 @@ const Dashboard = () => {
                 className="px-4 py-2 bg-primary text-white rounded-xl text-xs font-black shadow-lg hover:bg-primary/90 transition-colors flex items-center gap-2"
               >
                 <Plus className="w-4 h-4" />
-                Nouvelle
+                {t('dashboard.new')}
               </Link>
               <Link
                 to="/history"
@@ -522,18 +524,17 @@ const Dashboard = () => {
                 <Calendar className="w-8 h-8 text-gray-300 dark:text-gray-600" />
               </div>
               <p className="text-gray-900 dark:text-white font-black text-lg">
-                Prêt à démarrer ?
+                {t('dashboard.ready_to_start')}
               </p>
               <p className="text-gray-400 font-medium max-w-xs mx-auto mt-2">
-                Générez votre première invitation pour voir vos statistiques
-                apparaître ici.
+                {t('dashboard.start_desc')}
               </p>
 
               <Link
                 to="/app"
                 className="mt-8 text-primary font-bold text-sm underline-offset-4 hover:underline"
               >
-                Créer maintenant
+                {t('dashboard.create_now')}
               </Link>
             </div>
           )}
@@ -543,9 +544,9 @@ const Dashboard = () => {
           <div className="bg-gray-900 p-8 rounded-[32px] border border-gray-800 shadow-2xl relative overflow-hidden group">
             <div className="flex justify-between items-center mb-8 relative z-10">
               <div>
-                <h3 className="text-2xl font-black text-white">Profil & Statut</h3>
+                <h3 className="text-2xl font-black text-white">{t('dashboard.profile_status')}</h3>
                 <p className="text-sm text-gray-400 font-bold">
-                  Votre évolution Namster
+                  {t('dashboard.evolution')}
                 </p>
               </div>
               <Star className={`w-6 h-6 ${userProfile?.isPremium ? 'text-amber-400 fill-amber-400 animate-pulse' : 'text-gray-600'}`} />
@@ -554,8 +555,8 @@ const Dashboard = () => {
             <div className="space-y-6 relative z-10">
               <div className="p-5 bg-white/5 rounded-2xl border border-white/10">
                 <div className="flex justify-between text-[10px] font-black uppercase text-gray-400 mb-2">
-                  <span>Niveau Utilisateur</span>
-                  <span className="text-primary">{userStats.invitationsGénérées > 500 ? 'Expert' : userStats.invitationsGénérées > 100 ? 'Avancé' : 'Débutant'}</span>
+                  <span>{t('dashboard.user_level')}</span>
+                  <span className="text-primary">{userStats.invitationsGénérées > 500 ? t('dashboard.expert') : userStats.invitationsGénérées > 100 ? t('dashboard.advanced') : t('dashboard.beginner')}</span>
                 </div>
                 <div className="w-full bg-white/5 h-2 rounded-full overflow-hidden">
                   <motion.div
@@ -565,17 +566,17 @@ const Dashboard = () => {
                   />
                 </div>
                 <p className="text-[9px] text-gray-500 mt-2 font-bold uppercase tracking-wider">
-                  {1000 - userStats.invitationsGénérées} invitations avant le niveau suivant
+                  {1000 - userStats.invitationsGénérées} {t('dashboard.next_level')}
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-4 bg-white/5 rounded-2xl border border-white/10 group-hover:bg-white/10 transition-colors">
-                  <p className="text-[10px] font-black text-gray-500 uppercase mb-1">Impact Eco</p>
+                  <p className="text-[10px] font-black text-gray-500 uppercase mb-1">{t('dashboard.eco_impact')}</p>
                   <p className="text-xl font-black text-white">{Math.round(userStats.invitationsGénérées * 0.5)}g CO2</p>
                 </div>
                 <div className="p-4 bg-white/5 rounded-2xl border border-white/10 group-hover:bg-white/10 transition-colors">
-                  <p className="text-[10px] font-black text-gray-500 uppercase mb-1">Productivité</p>
+                  <p className="text-[10px] font-black text-gray-500 uppercase mb-1">{t('dashboard.productivity')}</p>
                   <p className="text-xl font-black text-white">x2.5</p>
                 </div>
               </div>
@@ -585,7 +586,7 @@ const Dashboard = () => {
           <div className="bg-white dark:bg-white/5 p-8 rounded-[32px] border border-gray-100 dark:border-white/10 shadow-sm">
             <h3 className="text-xl font-black text-gray-900 dark:text-white mb-6 flex items-center gap-3">
               <LayoutGrid className="w-6 h-6 text-primary" />
-              Templates Favoris
+              {t('dashboard.fav_templates')}
             </h3>
             <div className="space-y-4">
               {templates.slice(0, 2).map((tpl, i) => (
@@ -621,7 +622,7 @@ const Dashboard = () => {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500" />
             <input
               type="text"
-              placeholder="Rechercher..."
+              placeholder={t('dashboard.search')}
               className="pl-10 pr-4 py-3 bg-white dark:bg-white/5 border border-gray-100 dark:border-white/10 shadow-sm rounded-xl text-sm w-full md:w-64 focus:ring-2 focus:ring-primary/20 outline-none text-gray-900 dark:text-white"
             />
           </div>
@@ -661,16 +662,16 @@ const Dashboard = () => {
                   }}
                   className="px-6 py-3 bg-white dark:bg-primary text-gray-900 dark:text-white rounded-xl text-xs font-black shadow-lg hover:scale-105 transition-transform"
                 >
-                  Personnaliser
+                  {t('dashboard.customize')}
                 </button>
               </div>
             </div>
             <div className="p-6">
               <h4 className="font-bold text-gray-900 dark:text-white mb-1">
-                {tpl.name}
+                {t(tpl.nameKey)}
               </h4>
               <p className="text-xs text-gray-400 font-bold uppercase tracking-widest">
-                {tpl.category}
+                {t(tpl.categoryKey)}
               </p>
             </div>
           </motion.div>
@@ -687,11 +688,11 @@ const Dashboard = () => {
     >
       <div className="p-8 border-b border-gray-50 dark:border-white/10 flex justify-between items-center">
         <h2 className="text-2xl font-black text-gray-900 dark:text-white">
-          Historique des Générations
+          {t('dashboard.history_title')}
         </h2>
         <div className="flex items-center gap-2 px-4 py-2 bg-gray-50 dark:bg-white/10 rounded-xl text-xs font-bold text-gray-500 dark:text-gray-400">
           <HistoryIcon className="w-4 h-4" />
-          Toute l'activité
+          {t('dashboard.all_activity')}
         </div>
       </div>
       <div className="divide-y divide-gray-50 dark:divide-white/10">
@@ -718,7 +719,7 @@ const Dashboard = () => {
               </div>
               <div className="flex items-center gap-4">
                 <button className="px-6 py-2 border border-gray-200 dark:border-white/10 rounded-xl text-sm font-bold text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-white/5 transition-all">
-                  Détails
+                  {t('dashboard.details')}
                 </button>
               </div>
             </div>
@@ -729,10 +730,10 @@ const Dashboard = () => {
               <Clock className="w-8 h-8 text-gray-300" />
             </div>
             <h3 className="text-xl font-black text-gray-900 dark:text-white mb-2">
-              Pas encore d'activité
+              {t('dashboard.no_activity_title')}
             </h3>
             <p className="text-gray-400 font-medium max-w-sm mx-auto">
-              Toutes vos invitations générées apparaîtront ici pour un accès rapide.
+              {t('dashboard.no_activity_desc')}
             </p>
           </div>
         )}
@@ -748,9 +749,9 @@ const Dashboard = () => {
     >
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="md:col-span-1 space-y-4">
-          <h3 className="text-xl font-black text-gray-900 dark:text-white">Mon Profil</h3>
+          <h3 className="text-xl font-black text-gray-900 dark:text-white">{t('dashboard.my_profile')}</h3>
           <p className="text-sm text-gray-400 font-medium">
-            Gérez vos informations personnelles et votre avatar.
+            {t('dashboard.profile_desc')}
           </p>
         </div>
         <div className="md:col-span-2 bg-white dark:bg-white/5 p-8 rounded-[32px] border border-gray-100 dark:border-white/10 shadow-sm space-y-6">
@@ -767,17 +768,17 @@ const Dashboard = () => {
               )}
             </div>
             <button className="px-4 py-2 bg-gray-900 dark:bg-primary text-white rounded-xl text-xs font-black shadow-lg">
-              Changer l'avatar
+              {t('dashboard.change_avatar')}
             </button>
             <button className="px-4 py-2 border border-gray-200 dark:border-white/10 rounded-xl text-xs font-black text-gray-700 dark:text-white hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
-              Supprimer
+              {t('dashboard.delete')}
             </button>
           </div>
           <form onSubmit={handleUpdateProfile} className="space-y-6">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest pl-1">
-                  Prénom
+                  {t('auth.firstname')}
                 </label>
                 <input
                   type="text"
@@ -788,7 +789,7 @@ const Dashboard = () => {
               </div>
               <div className="space-y-2">
                 <label className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest pl-1">
-                  Nom
+                  {t('auth.lastname')}
                 </label>
                 <input
                   type="text"
@@ -800,7 +801,7 @@ const Dashboard = () => {
             </div>
             <div className="space-y-2">
               <label className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest pl-1">
-                Email
+                {t('dashboard.email')}
               </label>
               <div className="relative">
                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300 dark:text-gray-600" />
@@ -813,7 +814,7 @@ const Dashboard = () => {
               </div>
             </div>
             <button type="submit" className="btn-primary py-4 px-8 rounded-xl font-bold ml-auto block">
-              Enregistrer les modifications
+              {t('dashboard.save')}
             </button>
           </form>
         </div>
@@ -821,9 +822,9 @@ const Dashboard = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-8 border-t border-gray-50 dark:border-white/10">
         <div className="md:col-span-1 space-y-4">
-          <h3 className="text-xl font-black text-gray-900 dark:text-white">Abonnement</h3>
+          <h3 className="text-xl font-black text-gray-900 dark:text-white">{t('dashboard.subscription')}</h3>
           <p className="text-sm text-gray-400 font-medium">
-            Consultez votre plan actuel et vos factures.
+            {t('dashboard.subscription_desc')}
           </p>
         </div>
         <div className="md:col-span-2 space-y-4">
@@ -832,28 +833,28 @@ const Dashboard = () => {
             <div className="flex justify-between items-start mb-6">
               <div>
                 <span className="px-3 py-1 bg-primary text-white text-[10px] font-black rounded-lg uppercase tracking-tight">
-                  Actif
+                  {t('dashboard.active')}
                 </span>
-                <h4 className="text-2xl font-black mt-2">Namster Premium</h4>
+                <h4 className="text-2xl font-black mt-2">{t('dashboard.premium_plan_name')}</h4>
               </div>
               <CreditCard className="w-10 h-10 text-primary" />
             </div>
             <p className="text-gray-400 text-sm font-medium mb-8">
-              Accès illimité à tous les templates et outils pro.
+              {t('dashboard.unlimited')}
             </p>
             <div className="flex items-center gap-4">
               <button className="px-6 py-3 bg-white dark:bg-primary text-gray-900 dark:text-white rounded-xl text-sm font-black hover:bg-gray-100 dark:hover:bg-primary/90 transition-all">
-                Gérer l'abonnement
+                {t('dashboard.manage_sub')}
               </button>
               <span className="text-xs text-gray-500 dark:text-gray-400 font-bold">
-                Prochain prélèvement le 24/02
+                {t('dashboard.next_payment')}
               </span>
             </div>
           </div>
           <div className="p-4 bg-amber-50 rounded-2xl border border-amber-100 flex items-center gap-4 text-amber-800">
             <Bell className="w-5 h-5" />
             <p className="text-xs font-bold">
-              Votre plan sera renouvelé automatiquement.
+              {t('dashboard.auto_renew')}
             </p>
           </div>
         </div>
@@ -862,7 +863,7 @@ const Dashboard = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[var(--dashboard-bg)] flex transition-all duration-300 font-outfit">
+    <div className="min-h-screen dashboard-bg flex transition-all duration-300 font-outfit">
       <SideMenu isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
 
       <main
@@ -877,26 +878,26 @@ const Dashboard = () => {
             <div className="flex items-center gap-2 text-primary font-bold text-sm mb-3">
               <Sparkles className="w-4 h-4 animate-pulse" />
               <span className="uppercase tracking-[0.2em] text-[10px]">
-                Namster Experience
+                {t('dashboard.brand_experience')}
               </span>
             </div>
             <h1 className="text-5xl font-black text-gray-900 dark:text-white tracking-tight leading-tight">
               {activeTab === "overview"
-                ? `Bonjour, ${user?.firstName}`
+                ? `${t('dashboard.greeting')} ${user?.firstName}`
                 : activeTab === "templates"
-                  ? "Bibliothèque de Templates"
+                  ? t('dashboard.tab_templates')
                   : activeTab === "history"
-                    ? "Historique des Campagnes"
-                    : "Paramètres du Profil"}
+                    ? t('dashboard.tab_history')
+                    : t('dashboard.tab_settings')}
             </h1>
             <p className="text-gray-500 dark:text-gray-400 font-medium mt-2">
               {activeTab === "overview"
-                ? "Gérez vos invitations et optimisez votre flux de travail."
+                ? t('dashboard.tab_desc_overview')
                 : activeTab === "templates"
-                  ? "Choisissez un design premium pour votre prochaine campagne."
+                  ? t('dashboard.tab_desc_templates')
                   : activeTab === "history"
-                    ? "Retrouvez toutes vos précédentes générations."
-                    : "Gérez vos informations de compte et votre abonnement."}
+                    ? t('dashboard.tab_desc_history')
+                    : t('dashboard.tab_desc_settings')}
             </p>
           </motion.div>
         </div>
@@ -926,24 +927,24 @@ const Dashboard = () => {
               {/* Left: Inputs */}
               <div className="w-full md:w-1/3 p-8 bg-gray-50 dark:bg-white/5 border-r border-gray-100 dark:border-white/10 overflow-y-auto">
                 <div className="mb-8">
-                  <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-2">Personnalisation</h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">Remplissez les détails de votre événement.</p>
+                  <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-2">{t('template_modal.title')}</h3>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">{t('template_modal.subtitle')}</p>
                 </div>
 
                 <div className="space-y-4">
                   <div>
-                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 mb-1 block">Titre de l'événement</label>
+                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 mb-1 block">{t('template_modal.event_title')}</label>
                     <input
                       type="text"
                       className="w-full p-4 bg-white dark:bg-white/5 dark:text-white rounded-xl border-none shadow-sm text-sm font-bold placeholder:text-gray-400 dark:placeholder:text-gray-600 focus:ring-2 focus:ring-primary/20 outline-none"
-                      placeholder="Ex: Mariage de Sarah & Tom"
+                      placeholder={t('template_modal.event_placeholder')}
                       value={customizationData.title}
                       onChange={(e) => setCustomizationData({ ...customizationData, title: e.target.value })}
                     />
                   </div>
                   <div className="space-y-4">
                     <div>
-                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 mb-1 block">Date</label>
+                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 mb-1 block">{t('template_modal.date')}</label>
                       <input
                         type="date"
                         className="w-full p-4 bg-white dark:bg-white/5 dark:text-white rounded-xl border-none shadow-sm text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
@@ -952,7 +953,7 @@ const Dashboard = () => {
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 mb-1 block">Heure</label>
+                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 mb-1 block">{t('template_modal.time')}</label>
                       <input
                         type="time"
                         className="w-full p-4 bg-white dark:bg-white/5 dark:text-white rounded-xl border-none shadow-sm text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
@@ -962,21 +963,21 @@ const Dashboard = () => {
                     </div>
                   </div>
                   <div>
-                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 mb-1 block">Lieu</label>
+                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 mb-1 block">{t('template_modal.location')}</label>
                     <input
                       type="text"
                       className="w-full p-4 bg-white dark:bg-white/5 dark:text-white rounded-xl border-none shadow-sm text-sm font-bold placeholder:text-gray-400 dark:placeholder:text-gray-600 focus:ring-2 focus:ring-primary/20 outline-none"
-                      placeholder="Ex: Château de Versailles"
+                      placeholder={t('template_modal.location_placeholder')}
                       value={customizationData.location}
                       onChange={(e) => setCustomizationData({ ...customizationData, location: e.target.value })}
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 mb-1 block">Message / Description</label>
+                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 mb-1 block">{t('template_modal.message')}</label>
                     <textarea
                       rows={4}
                       className="w-full p-4 bg-white dark:bg-white/5 dark:text-white rounded-xl border-none shadow-sm text-sm font-medium resize-none placeholder:text-gray-400 dark:placeholder:text-gray-600 focus:ring-2 focus:ring-primary/20 outline-none"
-                      placeholder="Nous serions ravis de vous compter parmi nous..."
+                      placeholder={t('template_modal.message_placeholder')}
                       value={customizationData.description}
                       onChange={(e) => setCustomizationData({ ...customizationData, description: e.target.value })}
                     />
@@ -984,19 +985,19 @@ const Dashboard = () => {
 
                   <div className="pt-4 space-y-6">
                     <div className="space-y-3">
-                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 block">Style d'Arrière-plan</label>
+                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 block">{t('template_modal.bg_style')}</label>
                       <div className="flex gap-2">
                         <button
                           onClick={() => setCustomizationData({ ...customizationData, bgType: 'gradient' })}
                           className={`flex-1 py-3 rounded-xl text-xs font-bold border-2 transition-all ${customizationData.bgType === 'gradient' ? 'border-primary bg-primary/5 text-primary' : 'border-gray-100 dark:border-white/10 text-gray-400'}`}
                         >
-                          Dégradé
+                          {t('template_modal.gradient')}
                         </button>
                         <button
                           onClick={() => setCustomizationData({ ...customizationData, bgType: 'image' })}
                           className={`flex-1 py-3 rounded-xl text-xs font-bold border-2 transition-all ${customizationData.bgType === 'image' ? 'border-primary bg-primary/5 text-primary' : 'border-gray-100 dark:border-white/10 text-gray-400'}`}
                         >
-                          Image
+                          {t('template_modal.image')}
                         </button>
                       </div>
 
@@ -1016,7 +1017,7 @@ const Dashboard = () => {
                             }}
                           />
                           <div className="space-y-2">
-                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Position de l'image</label>
+                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest">{t('template_modal.image_position')}</label>
                             <div className="flex gap-1">
                               {['full', 'left', 'right'].map(pos => (
                                 <button
@@ -1024,7 +1025,11 @@ const Dashboard = () => {
                                   onClick={() => setCustomizationData({ ...customizationData, bgPosition: pos })}
                                   className={`flex-1 py-2 rounded-lg text-[10px] font-bold border transition-all ${customizationData.bgPosition === pos ? 'bg-gray-900 dark:bg-primary text-white border-transparent' : 'bg-gray-50 dark:bg-white/5 text-gray-400 border-gray-100 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10'}`}
                                 >
-                                  {pos === 'full' ? 'FULL COVER' : pos.toUpperCase()}
+                                  {pos === 'full'
+                                    ? t('template_modal.position_full')
+                                    : pos === 'left'
+                                      ? t('template_modal.position_left')
+                                      : t('template_modal.position_right')}
                                 </button>
                               ))}
                             </div>
@@ -1034,7 +1039,7 @@ const Dashboard = () => {
                         <div className="space-y-3">
                           <div className="flex flex-col gap-3">
                             <div className="flex-1">
-                              <label className="text-[10px] text-gray-400 font-bold mb-1 block">Couleur Départ</label>
+                              <label className="text-[10px] text-gray-400 font-bold mb-1 block">{t('template_modal.start_color')}</label>
                               <input
                                 type="color"
                                 className="w-full h-12 p-1 bg-white rounded-xl shadow-sm border-none cursor-pointer"
@@ -1043,7 +1048,7 @@ const Dashboard = () => {
                               />
                             </div>
                             <div className="flex-1">
-                              <label className="text-[10px] text-gray-400 font-bold mb-1 block">Couleur Fin</label>
+                              <label className="text-[10px] text-gray-400 font-bold mb-1 block">{t('template_modal.end_color')}</label>
                               <input
                                 type="color"
                                 className="w-full h-12 p-1 bg-white rounded-xl shadow-sm border-none cursor-pointer"
@@ -1057,11 +1062,11 @@ const Dashboard = () => {
                     </div>
 
                     <div className="space-y-4">
-                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 block">Typographie & Couleurs</label>
+                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1 block">{t('template_modal.typography')}</label>
                       <div className="space-y-3">
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <label className="text-[10px] text-gray-400 font-bold mb-1 block">Police</label>
+                            <label className="text-[10px] text-gray-400 font-bold mb-1 block">{t('template_modal.font')}</label>
                             <select
                               className="w-full p-4 bg-white dark:bg-white/5 dark:text-white rounded-xl border-none shadow-sm text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
                               value={customizationData.fontFamily}
@@ -1073,7 +1078,7 @@ const Dashboard = () => {
                             </select>
                           </div>
                           <div>
-                            <label className="text-[10px] text-gray-400 font-bold mb-1 block">Couleur Texte</label>
+                            <label className="text-[10px] text-gray-400 font-bold mb-1 block">{t('template_modal.text_color')}</label>
                             <input
                               type="color"
                               className="w-full h-12 p-1 bg-white rounded-xl shadow-sm border-none cursor-pointer"
@@ -1093,13 +1098,13 @@ const Dashboard = () => {
                     className="w-full py-4 bg-primary text-white rounded-2xl font-black shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2"
                   >
                     <Sparkles className="w-5 h-5" />
-                    Terminer & Ajouter les Invités
+                    {t('template_modal.finalize')}
                   </button>
                   <button
                     onClick={() => setSelectedTemplate(null)}
                     className="w-full py-4 mt-3 text-gray-400 dark:text-gray-500 font-bold hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
                   >
-                    Annuler
+                    {t('template_modal.cancel')}
                   </button>
                 </div>
               </div>
@@ -1107,7 +1112,7 @@ const Dashboard = () => {
               {/* Right: Live Preview */}
               <div className="w-full md:w-2/3 bg-gray-200/50 p-8 flex items-center justify-center relative">
                 <div className="absolute top-8 right-8 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest text-gray-500 dark:text-gray-400 pointer-events-none">
-                  Aperçu en temps réel
+                  {t('template_modal.preview')}
                 </div>
                 <canvas
                   ref={canvasRef}

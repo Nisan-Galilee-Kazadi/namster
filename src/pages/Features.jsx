@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
-import axios from 'axios';
-
+﻿import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import {
     Shield,
@@ -17,6 +16,7 @@ import Card from '../components/Card';
 import Button from '../components/Button';
 
 const Features = () => {
+    const { t } = useTranslation();
     const [feedback, setFeedback] = useState({ name: '', email: '', message: '' });
     const [status, setStatus] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -26,12 +26,12 @@ const Features = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!feedback.message) {
-            setStatus('Merci de renseigner votre message.');
+            setStatus(t('features.form_error_msg'));
             return;
         }
 
         setIsLoading(true);
-        setStatus('Envoi en cours...');
+        setStatus(t('features.form_sending'));
         try {
             const response = await fetch('https://api.web3forms.com/submit', {
                 method: 'POST',
@@ -52,14 +52,14 @@ const Features = () => {
             const data = await response.json();
 
             if (data.success) {
-                setStatus('Merci pour votre feedback ! Notre équipe vous répondra bientôt.');
+                setStatus(t('features.form_success'));
                 setFeedback({ name: '', email: '', message: '' });
             } else {
-                throw new Error(data.message || 'Erreur lors de l\'envoi');
+                throw new Error(data.message || t('features.form_error'));
             }
         } catch (error) {
             console.error(error);
-            setStatus(error.message || "Erreur lors de l'envoi du message. Veuillez réessayer.");
+            setStatus(error.message || t('features.form_error'));
         } finally {
             setIsLoading(false);
         }
@@ -81,29 +81,29 @@ const Features = () => {
 
     const featuresList = [
         {
-            title: "Téléversement polyvalent",
-            desc: "Importez un modèle d'invitation au format PNG/JPG/PDF et une liste de noms depuis CSV, XLSX, DOCX ou PDF.",
+            title: t('features.f1_title'),
+            desc: t('features.f1_desc'),
             icon: <Layers className="w-6 h-6 text-primary" />
         },
         {
-            title: "Positionnement Précis",
-            desc: "Cliquez sur l'image pour définir la position exacte du texte. Supporte désormais le Nom et la Table simultanément.",
+            title: t('features.f2_title'),
+            desc: t('features.f2_desc'),
             icon: <MousePointer2 className="w-6 h-6 text-accent" />
         },
         {
-            title: "Style Personnalisé",
-            desc: "Choix de la police, de la taille et de la couleur avec un rendu SVG haute fidélité pour une netteté absolue.",
+            title: t('features.f3_title'),
+            desc: t('features.f3_desc'),
             icon: <Type className="w-6 h-6 text-purple-500" />
         },
         {
-            title: "Génération par lots",
-            desc: "Traitement ultra-rapide avec suivi de progression et export automatique en archive ZIP sécurisée.",
+            title: t('features.f4_title'),
+            desc: t('features.f4_desc'),
             icon: <Download className="w-6 h-6 text-green-500" />
         }
     ];
 
     return (
-        <div className="min-h-screen p-4 md:p-8 pb-24 md:pb-8">
+        <div className="min-h-screen dashboard-bg p-4 md:p-8 pb-24 md:pb-8">
             <div className="max-w-6xl mx-auto">
                 <Navbar />
 
@@ -115,10 +115,10 @@ const Features = () => {
                 >
                     <header className="text-center max-w-3xl mx-auto">
                         <motion.h1 variants={itemVariants} className="text-4xl md:text-5xl font-black text-gray-900 dark:text-white mb-6">
-                            Des fonctionnalités <span className="text-primary tracking-tight">pensées pour vous.</span>
+                            {t('features.title_1')} <span className="text-primary tracking-tight">{t('features.title_2')}</span>
                         </motion.h1>
                         <motion.p variants={itemVariants} className="text-lg text-gray-500 dark:text-white font-medium">
-                            Namster combine simplicité d'utilisation et puissance de traitement pour l'insertion automatique de noms sur vos badges et invitations.
+                            {t('features.subtitle')}
                         </motion.p>
                     </header>
 
@@ -145,17 +145,17 @@ const Features = () => {
                             <div className="grid lg:grid-cols-2 gap-12 items-center">
                                 <div>
                                     <h2 className="text-3xl font-black text-gray-900 dark:text-white mb-6 flex items-center gap-3">
-                                        <MessageSquare className="w-8 h-8 text-primary" /> Un Feedback ?
+                                        <MessageSquare className="w-8 h-8 text-primary" /> {t('features.feedback_title')}
                                     </h2>
                                     <p className="text-gray-500 dark:text-white font-medium mb-8">
-                                        Votre avis nous aide à faire évoluer Namster. Une idée de fonctionnalité ou un bug à signaler ? Utilisez ce formulaire.
+                                        {t('features.feedback_desc')}
                                     </p>
                                     <div className="space-y-4">
                                         <div className="flex items-center gap-3 text-sm font-bold text-primary">
-                                            <Sparkles className="w-4 h-4" /> Réponse sous 24h garantie
+                                            <Sparkles className="w-4 h-4" /> {t('features.feedback_response')}
                                         </div>
                                         <div className="flex items-center gap-3 text-sm font-bold text-gray-400 dark:text-white">
-                                            <Shield className="w-4 h-4" /> Vos données restent privées
+                                            <Shield className="w-4 h-4" /> {t('features.feedback_privacy')}
                                         </div>
                                     </div>
                                 </div>
@@ -167,14 +167,14 @@ const Features = () => {
                                             value={feedback.name}
                                             onChange={(e) => setFeedback({ ...feedback, name: e.target.value })}
                                             className="glass-input px-4 py-3 rounded-xl text-sm font-medium w-full"
-                                            placeholder="Nom complet"
+                                            placeholder={t('features.form_name')}
                                         />
                                         <input
                                             type="email"
                                             value={feedback.email}
                                             onChange={(e) => setFeedback({ ...feedback, email: e.target.value })}
                                             className="glass-input px-4 py-3 rounded-xl text-sm font-medium w-full"
-                                            placeholder="Email"
+                                            placeholder={t('features.form_email')}
                                         />
                                     </div>
                                     <textarea
@@ -182,14 +182,14 @@ const Features = () => {
                                         value={feedback.message}
                                         onChange={(e) => setFeedback({ ...feedback, message: e.target.value })}
                                         className="glass-input px-4 py-4 rounded-xl text-sm font-medium w-full resize-none"
-                                        placeholder="Comment pouvons-nous vous aider ?"
+                                        placeholder={t('features.form_message')}
                                     />
                                     <Button
                                         type="submit"
                                         className={`w-full py-4 flex items-center justify-center gap-2 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
                                         disabled={isLoading}
                                     >
-                                        {isLoading ? 'Envoi...' : 'Envoyer le Message'} <Send className="w-4 h-4" />
+                                        {isLoading ? t('features.form_sending') : t('features.form_send')} <Send className="w-4 h-4" />
                                     </Button>
 
                                     {status && (
@@ -208,7 +208,7 @@ const Features = () => {
                 </motion.div>
 
                 <footer className="mt-20 py-8 border-t border-gray-100 dark:border-white/10 text-center text-sm font-medium text-gray-400 dark:text-white">
-                    <p>© {new Date().getFullYear()} <span className="text-primary">Namster</span> Premium. Développé par Nisan-Galilée Kazadi.</p>
+                    <p>Â© {new Date().getFullYear()} <span className="text-primary">Namster</span> {t('features.footer')}</p>
                 </footer>
             </div>
         </div>

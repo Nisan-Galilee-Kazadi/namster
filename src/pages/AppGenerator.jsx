@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -87,6 +87,7 @@ function AppGenerator() {
   const [tutorialStep, setTutorialStep] = useState(0);
   // 0: Welcome/Upload, 1: Position/Test, 2: Review/Generate, 3: Success
   const [dontShowAgain, setDontShowAgain] = useState(false);
+  const [statusPulse, setStatusPulse] = useState(false);
 
   useEffect(() => {
     const hidden = localStorage.getItem('namster_hide_tutorial') === 'true';
@@ -106,6 +107,26 @@ function AppGenerator() {
 
   const modelImgRef = useRef(null);
   const containerRef = useRef(null);
+  const statusRef = useRef(null);
+
+  useEffect(() => {
+    if (!status) return;
+
+    setStatusPulse(true);
+    const pulseTimer = setTimeout(() => setStatusPulse(false), 1500);
+
+    const shouldFocusStatus =
+      status.includes('Session') ||
+      status.includes('Test') ||
+      status.includes('Erreur') ||
+      status.toLowerCase().includes('termin');
+
+    if (shouldFocusStatus && statusRef.current) {
+      statusRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    return () => clearTimeout(pulseTimer);
+  }, [status]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -177,7 +198,7 @@ function AppGenerator() {
 
   const handleUpload = async () => {
     if (!modelFile || !listFile) {
-      setStatus('Veuillez sélectionner un modèle et une liste.');
+      setStatus('Veuillez sÃ©lectionner un modÃ¨le et une liste.');
       return;
     }
 
@@ -188,7 +209,7 @@ function AppGenerator() {
     formData.append('model', modelFile);
     formData.append('list', listFile);
 
-    // Ajouter les paramètres de style
+    // Ajouter les paramÃ¨tres de style
     formData.append('settings', JSON.stringify(settings));
     formData.append('coordsName', JSON.stringify(coordsName));
     formData.append('coordsTable', JSON.stringify(coordsTable));
@@ -202,7 +223,7 @@ function AppGenerator() {
       const { sessionId, namesTotal } = response.data;
       setSessionId(sessionId);
       setNamesTotal(namesTotal);
-      setStatus(`Session créée. ${namesTotal} entrées détectées.`);
+      setStatus(`Session crÃ©Ã©e. ${namesTotal} entrÃ©es dÃ©tectÃ©es.`);
 
       // Advance tutorial if on step 0 and show it
       if (showTutorial && tutorialStep === 0) {
@@ -240,17 +261,17 @@ function AppGenerator() {
 
   const handleTest = async () => {
     if (!sessionId) return setStatus('Session manquante.');
-    if (!coordsName) return setStatus("Définissez la position du nom.");
+    if (!coordsName) return setStatus("DÃ©finissez la position du nom.");
 
     setIsLoading(true);
-    setStatus('Génération du test...');
+    setStatus('GÃ©nÃ©ration du test...');
 
     try {
       const response = await axios.post(`${API_BASE}/api/test`, {
         sessionId,
       });
       setTestPreviewSrc(response.data.preview);
-      setStatus('Test généré avec succès.');
+      setStatus('Test gÃ©nÃ©rÃ© avec succÃ¨s.');
 
       // Advance tutorial if on step 1 and show it
       if (showTutorial && tutorialStep === 1) {
@@ -273,10 +294,10 @@ function AppGenerator() {
 
   const handleGenerate = async () => {
     if (!sessionId) return setStatus('Session manquante.');
-    if (!coordsName) return setStatus("Définissez la position du nom.");
+    if (!coordsName) return setStatus("DÃ©finissez la position du nom.");
 
     setIsLoading(true);
-    setStatus('Génération en cours...');
+    setStatus('GÃ©nÃ©ration en cours...');
     setProgress(0);
 
     try {
@@ -293,7 +314,7 @@ function AppGenerator() {
       });
 
       setDownloadUrl(response.data.downloadUrl);
-      setStatus('Génération terminée !');
+      setStatus('GÃ©nÃ©ration terminÃ©e !');
       setProgress(100);
 
       // Advance tutorial if on step 2 and show it
@@ -307,7 +328,7 @@ function AppGenerator() {
         try {
           await axios.post(`${API_BASE}/api/user/history`, {
             action: "generation",
-            details: `Génération de ${namesTotal} invitations.`
+            details: `GÃ©nÃ©ration de ${namesTotal} invitations.`
           }, {
             headers: { Authorization: `Bearer ${token}` }
           });
@@ -317,7 +338,7 @@ function AppGenerator() {
       }
     } catch (error) {
       console.error(error);
-      setStatus("Erreur lors de la génération.");
+      setStatus("Erreur lors de la gÃ©nÃ©ration.");
     } finally {
       setIsLoading(false);
     }
@@ -352,19 +373,19 @@ function AppGenerator() {
               {tutorialStep === 0 && (
                 <div className="space-y-4">
                   <h2 className="text-2xl font-black text-gray-900 dark:text-white">Bienvenue dans l'App !</h2>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">Commencez par uploader votre <b>modèle d'invitation</b> (ou badge) et votre <b>liste de noms</b>.</p>
+                  <p className="text-gray-600 dark:text-gray-400 font-medium">Commencez par uploader votre <b>modÃ¨le d'invitation</b> (ou badge) et votre <b>liste de noms</b>.</p>
                 </div>
               )}
 
               {tutorialStep === 1 && (
                 <div className="space-y-4">
                   <h2 className="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-2">
-                    <CheckCircle2 className="w-6 h-6 text-green-500" /> Étape 1 Réussie !
+                    <CheckCircle2 className="w-6 h-6 text-green-500" /> Ã‰tape 1 RÃ©ussie !
                   </h2>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium leading-relaxed">Le projet est initialisé ! Maintenant, utilisez le <b>Visualiseur</b> à gauche pour définir la position du texte, puis ajustez le style dans le <b>Panneau de Droite</b>.</p>
+                  <p className="text-gray-600 dark:text-gray-400 font-medium leading-relaxed">Le projet est initialisÃ© ! Maintenant, utilisez le <b>Visualiseur</b> Ã  gauche pour dÃ©finir la position du texte, puis ajustez le style dans le <b>Panneau de Droite</b>.</p>
                   <div className="p-5 bg-primary/5 border border-primary/10 rounded-2xl">
                     <p className="text-xs text-primary font-bold leading-relaxed">
-                      💡 Astuce : Si vous avez besoin de deux positions (ex: Nom + Table), activez le <b>Pointeur T</b> en haut.
+                      ðŸ’¡ Astuce : Si vous avez besoin de deux positions (ex: Nom + Table), activez le <b>Pointeur T</b> en haut.
                     </p>
                   </div>
                 </div>
@@ -373,14 +394,14 @@ function AppGenerator() {
               {tutorialStep === 2 && (
                 <div className="space-y-4">
                   <h2 className="text-2xl font-black text-gray-900 dark:text-white">Parfait !</h2>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">Regardez le rendu. Si c'est bon, cliquez sur <b>Générer le ZIP</b> pour finaliser votre produit.</p>
+                  <p className="text-gray-600 dark:text-gray-400 font-medium">Regardez le rendu. Si c'est bon, cliquez sur <b>GÃ©nÃ©rer le ZIP</b> pour finaliser votre produit.</p>
                 </div>
               )}
 
               {tutorialStep === 3 && (
                 <div className="space-y-4">
                   <h2 className="text-2xl font-black text-gray-900 dark:text-white">Excellent !</h2>
-                  <p className="text-gray-600 dark:text-gray-400 font-medium">Vous avez réalisé votre premier projet by Namster !</p>
+                  <p className="text-gray-600 dark:text-gray-400 font-medium">Vous avez rÃ©alisÃ© votre premier projet by Namster !</p>
 
                   <div className="pt-4 border-t border-gray-100 dark:border-white/10">
                     <label className="flex items-center gap-3 cursor-pointer group">
@@ -404,7 +425,13 @@ function AppGenerator() {
               )}
 
               <button
-                onClick={handleCloseTutorial}
+                onClick={() => {
+                  if (tutorialStep < 3) {
+                    handleNextStep();
+                    return;
+                  }
+                  handleCloseTutorial();
+                }}
                 className="w-full py-4 bg-primary text-white rounded-2xl font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all"
               >
                 {tutorialStep === 3 ? "Terminer" : "Suivant"}
@@ -417,7 +444,7 @@ function AppGenerator() {
   );
 
   return (
-    <div className="min-h-screen bg-[var(--dashboard-bg)] transition-colors duration-500 pb-12">
+    <div className="min-h-screen dashboard-bg transition-colors duration-500 pb-12">
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} title="Continuer l'aventure ?" />
       <TutorialModal />
 
@@ -436,7 +463,7 @@ function AppGenerator() {
               <span className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest px-1">Importation</span>
               <div className="flex items-center gap-2">
                 <input type="file" id="top-model" className="hidden" accept="image/*" onChange={(e) => setModelFile(e.target.files[0])} />
-                <label htmlFor="top-model" className="p-2.5 bg-gray-50 dark:bg-white/5 rounded-xl text-primary hover:bg-primary hover:text-white transition-all cursor-pointer" title="Uploader Modèle">
+                <label htmlFor="top-model" className="p-2.5 bg-gray-50 dark:bg-white/5 rounded-xl text-primary hover:bg-primary hover:text-white transition-all cursor-pointer" title="Uploader ModÃ¨le">
                   <ImageIcon className="w-5 h-5" />
                 </label>
                 <input type="file" id="top-list" className="hidden" accept=".csv,.xlsx,.doc,.docx,.pdf" onChange={(e) => setListFile(e.target.files[0])} />
@@ -501,7 +528,7 @@ function AppGenerator() {
                   disabled={isLoading || !sessionId || !coordsName || !testPreviewSrc}
                   className="px-5 py-2.5 bg-primary text-white rounded-xl text-xs font-black shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all flex items-center gap-2 disabled:opacity-30 disabled:grayscale disabled:scale-100 disabled:cursor-not-allowed"
                 >
-                  <DownloadCloud className="w-4 h-4" /> GÉNÉRER LE ZIP
+                  <DownloadCloud className="w-4 h-4" /> GÃ‰NÃ‰RER LE ZIP
                 </button>
               </div>
             </div>
@@ -523,7 +550,10 @@ function AppGenerator() {
           </div>
 
           {/* Dynamic Status Bar (Restored Functionality) - Separated Row */}
-          <div className="max-w-[1600px] mx-auto px-8 py-1.5 flex items-center justify-between bg-gray-50/50 dark:bg-slate-950/20">
+          <div
+            ref={statusRef}
+            className={`max-w-[1600px] mx-auto px-8 py-1.5 flex items-center justify-between bg-gray-50/50 dark:bg-slate-950/20 transition-all ${statusPulse ? 'ring-2 ring-primary/40 shadow-lg shadow-primary/20 rounded-xl' : ''}`}
+          >
             <div className="flex items-center gap-3">
               {isLoading ? (
                 <div className="flex items-center gap-2">
@@ -532,8 +562,8 @@ function AppGenerator() {
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
-                  <div className={`w-2 h-2 rounded-full ${status.includes('Erreur') ? 'bg-red-500' : status.includes('succès') || status.includes('terminée') ? 'bg-green-500' : 'bg-gray-300'}`} />
-                  <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide">{status || 'Prêt pour un nouveau projet'}</span>
+                  <div className={`w-2 h-2 rounded-full ${status.includes('Erreur') ? 'bg-red-500' : status.includes('succÃ¨s') || status.includes('terminÃ©e') ? 'bg-green-500' : 'bg-gray-300'}`} />
+                  <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide">{status || 'PrÃªt pour un nouveau projet'}</span>
                 </div>
               )}
             </div>
@@ -555,9 +585,9 @@ function AppGenerator() {
         </div>
 
         <div className="max-w-[1600px] mx-auto px-8 mt-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Main Preview Area (Left side) */}
-            <div className="lg:col-span-8 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,65%)_minmax(0,35%)] gap-8 items-start">
+            {/* Main Preview Area */}
+            <div className="space-y-6">
               <motion.div
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -583,7 +613,7 @@ function AppGenerator() {
                         <button
                           onClick={handleZoomOut}
                           className="p-1.5 hover:bg-gray-200 dark:hover:bg-white/10 rounded transition-colors"
-                          title="Zoom arrière"
+                          title="Zoom arriÃ¨re"
                         >
                           <ZoomOut className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                         </button>
@@ -600,7 +630,7 @@ function AppGenerator() {
                         <button
                           onClick={handleResetZoom}
                           className="p-1.5 hover:bg-gray-200 dark:hover:bg-white/10 rounded transition-colors"
-                          title="Réinitialiser zoom"
+                          title="RÃ©initialiser zoom"
                         >
                           <Search className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                         </button>
@@ -620,7 +650,7 @@ function AppGenerator() {
                         <ImageIcon className="w-10 h-10 text-gray-300 dark:text-gray-700" />
                       </div>
                       <p className="text-gray-400 dark:text-gray-500 font-medium italic flex items-center justify-center gap-2">
-                        Commencez par uploader un modèle à gauche <ArrowLeft className="w-4 h-4 animate-pulse" />
+                        Commencez par uploader un modÃ¨le Ã  gauche <ArrowLeft className="w-4 h-4 animate-pulse" />
                       </p>
                     </div>
                   ) : (
@@ -650,8 +680,8 @@ function AppGenerator() {
               </motion.div>
             </div>
 
-            {/* Controls & Result Area (Right - 4 col) */}
-            <div className="lg:col-span-4 space-y-6">
+            {/* Controls & Result Area */}
+            <div className="space-y-6">
               <motion.section
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -771,7 +801,7 @@ function AppGenerator() {
                       <img src={testPreviewSrc} alt="Test Result" className="w-full h-auto rounded-lg shadow-sm" />
                     </div>
                     <p className="mt-4 text-[10px] text-gray-400 font-medium text-center italic">
-                      Utilisez le résultat pour valider vos réglages.
+                      Utilisez le rÃ©sultat pour valider vos rÃ©glages.
                     </p>
                   </motion.div>
                 )}
@@ -782,7 +812,7 @@ function AppGenerator() {
       </div>
 
       <footer className="mt-16 text-center text-sm font-medium text-gray-400 dark:text-gray-500">
-        <p>© {new Date().getFullYear()} <span className="text-primary font-bold">Namster</span> Premium.</p>
+        <p>Â© {new Date().getFullYear()} <span className="text-primary font-bold">Namster</span> Premium.</p>
       </footer>
 
       {modelPreviewSrc && (
@@ -814,3 +844,4 @@ function AppGenerator() {
 }
 
 export default AppGenerator;
+

@@ -18,7 +18,10 @@
   --text-main: #111827;
   --text-muted: #6b7280;
   --nav-bg: rgba(255, 255, 255, 0.85);
-  --dashboard-bg: #F8FAFC;
+  --dashboard-bg: #f8fafc;
+  --dashboard-glow-1: rgba(8, 120, 194, 0.2);
+  --dashboard-glow-2: rgba(0, 210, 255, 0.16);
+  --dashboard-grid: rgba(8, 120, 194, 0.08);
 }
 
 .dark {
@@ -30,6 +33,9 @@
   --text-muted: #cbd5e1;
   --nav-bg: rgba(30, 41, 59, 0.75);
   --dashboard-bg: #0f172a;
+  --dashboard-glow-1: rgba(8, 120, 194, 0.14);
+  --dashboard-glow-2: rgba(0, 210, 255, 0.1);
+  --dashboard-grid: rgba(148, 163, 184, 0.08);
 }
 
 body {
@@ -48,6 +54,16 @@ body {
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   border-radius: 1rem;
+}
+
+.dashboard-bg {
+  background-color: var(--dashboard-bg);
+  background-image:
+    radial-gradient(900px 420px at 8% -12%, var(--dashboard-glow-1), transparent 62%),
+    radial-gradient(760px 360px at 92% 8%, var(--dashboard-glow-2), transparent 58%),
+    repeating-linear-gradient(0deg, transparent 0 39px, var(--dashboard-grid) 39px 40px),
+    repeating-linear-gradient(90deg, transparent 0 39px, var(--dashboard-grid) 39px 40px);
+  background-size: auto, auto, 40px 40px, 40px 40px;
 }
 
 .glass-input {

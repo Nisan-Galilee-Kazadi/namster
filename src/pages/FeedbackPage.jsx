@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     MessageSquare,
@@ -7,10 +7,7 @@ import {
     Info,
     Clock,
     Reply,
-    User as UserIcon,
-    Users,
     Search,
-    Filter,
     X,
     Inbox
 } from 'lucide-react';
@@ -18,10 +15,12 @@ import SideMenu from '../components/SideMenu';
 import Button from '../components/Button';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3001';
 
 const Feedback = () => {
+    const { t } = useTranslation();
     const { user } = useAuth();
     const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
@@ -31,7 +30,6 @@ const Feedback = () => {
     const [feedbacks, setFeedbacks] = useState([]);
     const [fetching, setFetching] = useState(true);
 
-    // Admin states
     const [replyingTo, setReplyingTo] = useState(null);
     const [replyText, setReplyText] = useState('');
     const [sendingReply, setSendingReply] = useState(false);
@@ -59,7 +57,6 @@ const Feedback = () => {
     useEffect(() => {
         if (user?.id) {
             fetchFeedbacks();
-            // Polling for real-time updates (replies for users, new msgs for admins)
             const interval = setInterval(fetchFeedbacks, 10000);
             return () => clearInterval(interval);
         }
@@ -80,7 +77,7 @@ const Feedback = () => {
             setMessage('');
             fetchFeedbacks();
         } catch (err) {
-            setError("Erreur lors de l'envoi. Veuillez réessayer.");
+            setError(t('feedback_page.error_send'));
         } finally {
             setLoading(false);
         }
@@ -92,7 +89,8 @@ const Feedback = () => {
         setSendingReply(true);
         try {
             const token = localStorage.getItem('token');
-            await axios.post(`${API_BASE}/api/admin/feedback/${replyingTo._id}/respond`,
+            await axios.post(
+                `${API_BASE}/api/admin/feedback/${replyingTo._id}/respond`,
                 { response: replyText },
                 { headers: { Authorization: `Bearer ${token}` } }
             );
@@ -116,15 +114,15 @@ const Feedback = () => {
         <div className="space-y-8">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                 <div>
-                    <h1 className="text-4xl font-black text-gray-900 dark:text-white tracking-tight">Gestion des Feedbacks</h1>
-                    <p className="text-gray-500 dark:text-gray-400 font-medium">Répondez aux demandes et suggestions des clients.</p>
+                    <h1 className="text-4xl font-black text-gray-900 dark:text-white tracking-tight">{t('feedback_page.admin_title')}</h1>
+                    <p className="text-gray-500 dark:text-gray-400 font-medium">{t('feedback_page.admin_subtitle')}</p>
                 </div>
                 <div className="flex gap-3 w-full md:w-auto">
                     <div className="relative flex-1">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500" />
                         <input
                             type="text"
-                            placeholder="Rechercher un message..."
+                            placeholder={t('feedback_page.search_placeholder')}
                             value={adminSearch}
                             onChange={(e) => setAdminSearch(e.target.value)}
                             className="pl-11 pr-4 py-3 bg-white dark:bg-white/5 border border-gray-100 dark:border-white/10 rounded-2xl text-sm w-full md:w-72 focus:ring-2 focus:ring-primary/20 outline-none text-gray-900 dark:text-white"
@@ -155,7 +153,7 @@ const Feedback = () => {
                                             <p className="text-xs text-gray-400 dark:text-gray-500 font-bold tracking-tight">{fb.email}</p>
                                         </div>
                                         <span className={`ml-auto md:ml-0 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-tighter ${fb.status === 'replied' ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400' : 'bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400'}`}>
-                                            {fb.status === 'replied' ? 'Répondu' : 'En attente'}
+                                            {fb.status === 'replied' ? t('feedback_page.status_replied') : t('feedback_page.status_pending')}
                                         </span>
                                     </div>
                                     <div className="bg-gray-50 dark:bg-white/5 p-6 rounded-3xl border border-gray-100/50 dark:border-white/5">
@@ -164,7 +162,7 @@ const Feedback = () => {
                                     {fb.status === 'replied' && (
                                         <div className="pl-6 border-l-2 border-primary/20 space-y-2">
                                             <p className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-2">
-                                                <Reply className="w-3" /> Votre réponse :
+                                                <Reply className="w-3" /> {t('feedback_page.your_response')}
                                             </p>
                                             <div className="bg-primary/5 dark:bg-primary/10 p-4 rounded-2xl border border-primary/10">
                                                 <p className="text-sm font-bold text-gray-600 dark:text-gray-400 leading-relaxed">{fb.response}</p>
@@ -178,11 +176,11 @@ const Feedback = () => {
                                             onClick={() => setReplyingTo(fb)}
                                             className="px-6 py-3 bg-primary text-white rounded-2xl text-xs font-black flex items-center gap-2 hover:bg-primary/90 transition-all shadow-xl shadow-primary/20"
                                         >
-                                            <Reply className="w-4 h-4 text-white" /> Répondre
+                                            <Reply className="w-4 h-4 text-white" /> {t('feedback_page.reply')}
                                         </button>
                                     )}
                                     <div className="text-right text-[10px] font-black text-gray-300 dark:text-gray-600 uppercase tracking-widest mt-auto">
-                                        RECU LE {new Date(fb.createdAt).toLocaleDateString()}
+                                        {t('feedback_page.received_on')} {new Date(fb.createdAt).toLocaleDateString()}
                                     </div>
                                 </div>
                             </div>
@@ -191,8 +189,8 @@ const Feedback = () => {
                 ) : (
                     <div className="text-center py-32 bg-white dark:bg-white/5 rounded-[40px] border border-dashed border-gray-200 dark:border-white/10">
                         <Inbox className="w-16 h-16 text-gray-100 dark:text-gray-800 mx-auto mb-6" />
-                        <h3 className="text-xl font-black text-gray-300 dark:text-gray-600">Aucun message trouvé</h3>
-                        <p className="text-gray-400 dark:text-gray-500 font-medium">Votre boîte de réception est vide pour le moment.</p>
+                        <h3 className="text-xl font-black text-gray-300 dark:text-gray-600">{t('feedback_page.no_messages_found')}</h3>
+                        <p className="text-gray-400 dark:text-gray-500 font-medium">{t('feedback_page.inbox_empty')}</p>
                     </div>
                 )}
             </div>
@@ -222,8 +220,8 @@ const Feedback = () => {
                                 </button>
                             </div>
 
-                            <h3 className="text-3xl font-black text-gray-900 dark:text-white mb-2 leading-tight">Envoyer une réponse à {replyingTo.name}</h3>
-                            <p className="text-gray-400 dark:text-gray-500 font-bold text-sm mb-8 tracking-tight">Rédigez votre message officiel d'assistance.</p>
+                            <h3 className="text-3xl font-black text-gray-900 dark:text-white mb-2 leading-tight">{t('feedback_page.send_response_to', { name: replyingTo.name })}</h3>
+                            <p className="text-gray-400 dark:text-gray-500 font-bold text-sm mb-8 tracking-tight">{t('feedback_page.write_official_response')}</p>
 
                             <div className="bg-gray-50 dark:bg-white/5 p-6 rounded-3xl border border-gray-100 dark:border-white/5 mb-8 italic text-sm text-gray-500 dark:text-gray-400 font-medium leading-relaxed">
                                 "{replyingTo.message}"
@@ -231,12 +229,12 @@ const Feedback = () => {
 
                             <form onSubmit={handleAdminReply} className="space-y-6">
                                 <div>
-                                    <label className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest pl-2 mb-3 block">Votre réponse</label>
+                                    <label className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest pl-2 mb-3 block">{t('feedback_page.your_response')}</label>
                                     <textarea
                                         value={replyText}
                                         onChange={(e) => setReplyText(e.target.value)}
                                         className="w-full h-48 bg-gray-50 dark:bg-white/5 border-none rounded-3xl p-8 outline-hidden focus:ring-2 focus:ring-primary/20 text-sm font-bold resize-none transition-all text-gray-900 dark:text-white"
-                                        placeholder="Comment pouvons-nous aider cet utilisateur ?"
+                                        placeholder={t('feedback_page.help_user_placeholder')}
                                         required
                                     />
                                 </div>
@@ -245,7 +243,7 @@ const Feedback = () => {
                                     disabled={sendingReply || !replyText}
                                     className="w-full py-6 bg-primary text-white rounded-3xl font-black flex items-center justify-center gap-4 shadow-2xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50"
                                 >
-                                    {sendingReply ? 'Envoi en cours...' : 'Transmettre la réponse'}
+                                    {sendingReply ? t('feedback_page.sending') : t('feedback_page.send_response')}
                                     <Send className="w-6 h-6" />
                                 </button>
                             </form>
@@ -258,32 +256,24 @@ const Feedback = () => {
 
     const renderUserView = () => (
         <div className="max-w-6xl mx-auto flex flex-col lg:flex-row gap-12">
-            <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                className="flex-1"
-            >
+            <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="flex-1">
                 <div className="bg-white dark:bg-slate-900 rounded-[40px] shadow-xl p-10 border border-gray-100 dark:border-white/10 sticky top-12">
                     <div className="mb-10">
                         <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-6">
                             <MessageSquare className="w-8 h-8 text-primary" />
                         </div>
-                        <h1 className="text-3xl font-black text-gray-900 dark:text-white mb-2">Envoyez un Feedback</h1>
-                        <p className="text-gray-500 dark:text-gray-400 font-medium">Une question ? Un bug ? Notre équipe est là pour vous aider.</p>
+                        <h1 className="text-3xl font-black text-gray-900 dark:text-white mb-2">{t('feedback_page.user_title')}</h1>
+                        <p className="text-gray-500 dark:text-gray-400 font-medium">{t('feedback_page.user_subtitle')}</p>
                     </div>
 
                     {sent ? (
-                        <motion.div
-                            initial={{ scale: 0.9, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            className="text-center py-10"
-                        >
+                        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center py-10">
                             <div className="w-20 h-20 bg-green-50 dark:bg-green-900/20 rounded-full flex items-center justify-center mx-auto mb-6">
                                 <CheckCircle2 className="w-10 h-10 text-green-500" />
                             </div>
-                            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Message reçu !</h3>
-                            <p className="text-gray-500 dark:text-gray-400 font-medium mb-8">Merci pour votre retour. Nous vous répondrons dans les 24h.</p>
-                            <Button onClick={() => setSent(false)} variant="secondary" className="w-full py-4 rounded-xl">Nouveau message</Button>
+                            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t('feedback_page.message_received')}</h3>
+                            <p className="text-gray-500 dark:text-gray-400 font-medium mb-8">{t('feedback_page.thanks_24h')}</p>
+                            <Button onClick={() => setSent(false)} variant="secondary" className="w-full py-4 rounded-xl">{t('feedback_page.new_message')}</Button>
                         </motion.div>
                     ) : (
                         <form onSubmit={handleUserSubmit} className="space-y-6">
@@ -294,10 +284,10 @@ const Feedback = () => {
                             )}
 
                             <div>
-                                <label className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-3 block">Votre Message</label>
+                                <label className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-3 block">{t('feedback_page.your_message')}</label>
                                 <textarea
                                     className="w-full h-48 bg-gray-50 dark:bg-white/5 border-2 border-transparent focus:border-primary/20 focus:bg-white dark:focus:bg-white/10 rounded-2xl p-6 outline-hidden transition-all text-sm font-medium resize-none shadow-xs text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-600"
-                                    placeholder="Comment pouvons-nous vous aider ?"
+                                    placeholder={t('feedback_page.help_you_placeholder')}
                                     value={message}
                                     onChange={(e) => setMessage(e.target.value)}
                                     required
@@ -309,7 +299,7 @@ const Feedback = () => {
                                 className="w-full py-5 bg-primary text-white rounded-2xl font-black flex items-center justify-center gap-3 group shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50"
                                 disabled={loading || !message}
                             >
-                                {loading ? 'Envoi...' : 'Envoyer le message'}
+                                {loading ? t('feedback_page.sending_short') : t('feedback_page.send_message')}
                                 {!loading && <Send className="w-5 h-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />}
                             </button>
                         </form>
@@ -317,14 +307,10 @@ const Feedback = () => {
                 </div>
             </motion.div>
 
-            <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                className="flex-1 lg:max-w-md"
-            >
+            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="flex-1 lg:max-w-md">
                 <h2 className="text-xl font-black text-gray-900 dark:text-white mb-8 flex items-center gap-3">
                     <Clock className="w-5 h-5 text-gray-400 dark:text-gray-600" />
-                    Mes Messages ({feedbacks.length})
+                    {t('feedback_page.my_messages')} ({feedbacks.length})
                 </h2>
 
                 <div className="space-y-6">
@@ -339,7 +325,7 @@ const Feedback = () => {
                                         {new Date(fb.createdAt).toLocaleDateString()}
                                     </div>
                                     <span className={`px-2 py-1 rounded-lg text-[9px] font-black uppercase ${fb.status === 'replied' ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400' : 'bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400'}`}>
-                                        {fb.status === 'replied' ? 'Répondu' : 'En attente'}
+                                        {fb.status === 'replied' ? t('feedback_page.status_replied') : t('feedback_page.status_pending')}
                                     </span>
                                 </div>
                                 <p className="text-sm font-bold text-gray-900 dark:text-white mb-4 bg-gray-50 dark:bg-white/5 p-4 rounded-2xl border border-gray-100/50 dark:border-white/5 italic opacity-80">
@@ -349,7 +335,7 @@ const Feedback = () => {
                                 {fb.status === 'replied' && (
                                     <div className="mt-4 pt-4 border-t border-gray-50 dark:border-white/5 space-y-3">
                                         <div className="flex items-center gap-2 text-[10px] font-black text-primary uppercase tracking-widest">
-                                            <Reply className="w-3.5 h-3.5" /> Réponse de l'admin
+                                            <Reply className="w-3.5 h-3.5" /> {t('feedback_page.admin_response')}
                                         </div>
                                         <div className="bg-primary/5 dark:bg-primary/10 p-4 rounded-2xl border border-primary/10">
                                             <p className="text-sm font-bold text-gray-800 dark:text-gray-200 leading-relaxed">{fb.response}</p>
@@ -361,7 +347,7 @@ const Feedback = () => {
                     ) : (
                         <div className="text-center py-20 bg-white dark:bg-white/5 rounded-[32px] border border-dashed border-gray-200 dark:border-white/10">
                             <MessageSquare className="w-12 h-12 text-gray-200 dark:text-gray-800 mx-auto mb-4" />
-                            <p className="text-gray-400 dark:text-gray-500 font-bold italic">Aucun message pour le moment.</p>
+                            <p className="text-gray-400 dark:text-gray-500 font-bold italic">{t('feedback_page.no_messages_yet')}</p>
                         </div>
                     )}
                 </div>
@@ -370,7 +356,7 @@ const Feedback = () => {
     );
 
     return (
-        <div className="min-h-screen bg-[var(--dashboard-bg)] flex transition-all duration-300">
+        <div className="min-h-screen dashboard-bg flex transition-all duration-300">
             <SideMenu isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
 
             <main className={`flex-1 transition-all duration-300 p-6 md:p-12 ml-0 ${isCollapsed ? 'lg:ml-20' : 'lg:ml-[280px]'}`}>
